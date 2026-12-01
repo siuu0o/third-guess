@@ -60,16 +60,16 @@
 
 ## 개발 상태
 
-개발 환경, 회원 인증, 공식 스토리 8개 시드 및 공개 조회를 구현했습니다. 게임 기능은 후속 단계입니다.
+개발 환경, 회원 인증, 공식 스토리 8개 시드·공개 조회, 핵심 게임·선택형 단서 해금을 구현했습니다. 점수·랭킹은 후속 단계입니다.
 
 ## 프로젝트 정보
 
 - 과목: 웹서비스설계
 - 구분: 2026학년도 2학기 Term Project
 
-## 현재 구현 범위 (1단계)
+## 구현 범위
 
-React + Vite 화면과 Express API를 분리하고, Vite `/api` 프록시와 SQLite 연결을 구성했습니다. 첫 화면은 실제 `/api/health` 요청으로 서버와 DB 상태를 표시합니다. 9개 테이블 스키마가 있습니다. 회원가입, 로그인, 로그아웃, 내 정보 조회, 닉네임·비밀번호 변경 화면과 API가 동작합니다. 공식 스토리 목록·상세 조회도 가능합니다. 게임 및 선택형 단서 열람은 아직 구현 전입니다. 게임 구현 시 단서 본문은 사용자가 선택해 해금한 것만 서버에서 전송하고, 초기·오답별 열람 개수는 스토리별 DB 정책을 사용합니다.
+React + Vite 화면과 Express API를 분리하고, Vite `/api` 프록시와 SQLite 연결을 구성했습니다. 9개 테이블 스키마를 사용합니다. 회원 인증, 공식 스토리 목록·상세, 게임 시작·이어하기·재도전, 선택형 단서 해금, 3회 정답 제출 및 결과 화면이 동작합니다. 진행 중에는 사용자가 직접 해금한 단서 본문만 서버에서 전송하며, 최초·오답별 열람 개수는 스토리별 DB 정책을 사용합니다.
 
 ## 로컬 설치 및 실행
 
@@ -127,7 +127,7 @@ API는 `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout
 
 ## 공식 스토리 (3단계)
 
-시드 콘텐츠는 백엔드의 [`officialStories.json`](backend/database/officialStories.json)에만 있습니다. `npm run db:seed`로 등록한 뒤 `/stories/official`에서 검색·난이도/카테고리 필터·정렬·페이지 이동을 사용할 수 있습니다. `/stories/:id`는 사건 설명, 질문, 단서 **제목**만 보여 줍니다. 게임 시작 버튼은 다음 단계 기능임을 안내합니다.
+시드 콘텐츠는 백엔드의 [`officialStories.json`](backend/database/officialStories.json)에만 있습니다. `npm run db:seed`로 등록한 뒤 `/stories/official`에서 검색·난이도/카테고리 필터·정렬·페이지 이동을 사용할 수 있습니다. `/stories/:id`는 사건 설명, 질문, 단서 **제목**만 보여 줍니다. 로그인하면 게임을 시작하거나 기존 진행 세션을 이어갈 수 있습니다.
 
 | 제목 | 난이도 | 카테고리 | 단서 정책 I/A/B | 사건 개요 |
 |---|---|---|---|---|
@@ -140,4 +140,21 @@ API는 `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout
 | 아무도 누르지 않은 호출 | EXPERT | MYSTERY | 1/1/2 | 빈 병실에서 같은 시각에 남는 호출 기록 |
 | 도착하지 않은 기록 | EXPERT | LOGIC | 1/2/1 | 전송 완료인데 보관소에는 없는 관측 파일 |
 
-공개 API는 `GET /api/stories`와 `GET /api/stories/:id`입니다. 목록의 `type`, `difficulty`, `category`, `search`, `sort`, `page`, `limit`를 지원합니다. `sort`는 `latest`, `popular`, `clearRate`; `limit` 최대 50입니다. 비회원도 조회할 수 있고 유효한 로그인 쿠키가 있으면 개인 `liked`, `progressStatus`가 반영됩니다. 잘못된 쿠키는 401입니다. 목록과 상세에는 정답 선택지, 해설, 잠긴 단서 본문을 포함하지 않습니다. 현재 플레이 기능이 없어 실제 좋아요·진행·클리어율 데이터는 초기값으로 표시됩니다.
+공개 API는 `GET /api/stories`와 `GET /api/stories/:id`입니다. 목록의 `type`, `difficulty`, `category`, `search`, `sort`, `page`, `limit`를 지원합니다. `sort`는 `latest`, `popular`, `clearRate`; `limit` 최대 50입니다. 비회원도 조회할 수 있고 유효한 로그인 쿠키가 있으면 개인 `liked`, `progressStatus`가 반영됩니다. 잘못된 쿠키는 401입니다. 목록과 상세에는 정답 선택지, 해설, 잠긴 단서 본문을 포함하지 않습니다. 플레이 기록이 생기면 진행 상태와 첫 도전 종료 기준 클리어율이 실제 DB에서 계산됩니다.
+
+## 게임 및 선택형 단서 해금 (4~5단계)
+
+로그인 후 `/stories/:id`에서 게임을 시작하면 `/play/:sessionId`로 이동합니다. 진행 세션은 새로고침·서버 재시작 후 DB에서 복원됩니다. 단서는 제목을 모두 보여 주고, 플레이어가 원하는 카드를 직접 선택해 본문을 해금합니다. 서버는 스토리의 `initial_clue_limit`, `first_wrong_clue_bonus`, `second_wrong_clue_bonus`와 해금 기록으로 남은 기회를 매번 계산합니다. 미사용 기회는 다음 오답 이후에도 이월됩니다.
+
+정답은 최대 3회 제출합니다. 정답이면 즉시 성공, 세 번째 오답이면 실패합니다. 종료 후 `/result/:sessionId`에서 정답·해설·전체 단서·제출 기록·소요 시간을 볼 수 있습니다. 재도전은 별도 세션이며 이전 기록은 유지됩니다. 이미 끝난 스토리를 `POST /api/games`로 다시 시작하려면 409 `RETRY_REQUIRED`를 받으며, 결과 화면의 재도전 버튼을 사용해야 합니다.
+
+| API | 동작 |
+|---|---|
+| `POST /api/games` | `{storyId}`로 새 세션 생성 또는 진행 세션 반환 |
+| `GET /api/games/:id` | 본인 세션과 잠금 상태 조회 |
+| `PUT /api/games/:id/clues/:clueId` | 선택한 단서 해금, 같은 단서 재요청은 무료 |
+| `POST /api/games/:id/answers` | `{choiceId,requestId}`로 답 제출·판정 |
+| `GET /api/games/:id/result` | 종료 후 정답·전체 단서·제출 기록 조회 |
+| `POST /api/games/:id/retry` | 종료된 세션에서 새 도전 생성 |
+
+상태 변경은 기존 `APP_ORIGIN` 검사를 거치며 답 제출과 단서 해금에는 요청 제한을 적용합니다. 브라우저는 `crypto.randomUUID()`로 제출 ID를 만들고, 응답 유실 시 같은 ID로 재요청할 수 있습니다. 쓰기는 SQLite `BEGIN IMMEDIATE` 트랜잭션과 기존 UNIQUE/CHECK 제약으로 보호합니다. 점수 계산과 `score_records`·랭킹은 이번 범위에서 제외했습니다. 게임 응답의 `scoreEarned`는 **미계산을 뜻하는 `null`**이며, 이후 점수 계산에 필요한 최초/재도전 번호·시도 기록·종료 시각은 보존됩니다.

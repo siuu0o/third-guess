@@ -76,7 +76,9 @@ export function getStory(db, rawId, userId = 0) {
     FROM stories s LEFT JOIN users u ON u.id=s.author_id WHERE s.id=? AND s.status='PUBLISHED'`).get(userId, userId, id);
   if (!row) throw new HttpError(404, 'NOT_FOUND', '스토리를 찾을 수 없습니다.');
   const clues = db.prepare('SELECT id,title FROM clues WHERE story_id=? ORDER BY display_order').all(id);
+  const lastSession = userId ? db.prepare(`SELECT id FROM game_sessions WHERE story_id=? AND user_id=?
+    ORDER BY CASE WHEN status='IN_PROGRESS' THEN 0 ELSE 1 END, started_at DESC, id DESC LIMIT 1`).get(id, userId) : null;
   return { ...publicFields(row), description: row.description, question: row.question,
     cluePolicy: { initial: row.initial_clue_limit, afterFirstWrong: row.first_wrong_clue_bonus, afterSecondWrong: row.second_wrong_clue_bonus },
-    totalClues: clues.length, clues };
+    totalClues: clues.length, clues, lastSessionId: lastSession?.id ?? null };
 }

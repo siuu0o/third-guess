@@ -9,6 +9,8 @@ import RegisterPage from './pages/RegisterPage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
 import OfficialStoriesPage from './pages/OfficialStoriesPage.jsx';
 import StoryDetailPage from './pages/StoryDetailPage.jsx';
+import GamePage from './pages/GamePage.jsx';
+import GameResultPage from './pages/GameResultPage.jsx';
 
 function Header() {
   const { user, loading, logout } = useAuth();
@@ -80,6 +82,8 @@ export default function App() {
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/stories/official" element={<OfficialStoriesPage />} />
       <Route path="/stories/:id" element={<StoryDetailPage />} />
+      <Route path="/play/:sessionId" element={<ProtectedRoute><GamePage /></ProtectedRoute>} />
+      <Route path="/result/:sessionId" element={<ProtectedRoute><GameResultPage /></ProtectedRoute>} />
       <Route path="/mypage" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
       <Route path="*" element={<main className="container"><h1>페이지를 찾을 수 없습니다.</h1><Link to="/">홈으로 돌아가기</Link></main>} />
     </Routes>
