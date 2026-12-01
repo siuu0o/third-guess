@@ -60,7 +60,7 @@
 
 ## 개발 상태
 
-개발 환경과 회원 인증 기능을 구현했습니다. 공식 스토리와 게임 기능은 후속 단계입니다.
+개발 환경, 회원 인증, 공식 스토리 8개 시드 및 공개 조회를 구현했습니다. 게임 기능은 후속 단계입니다.
 
 ## 프로젝트 정보
 
@@ -69,7 +69,7 @@
 
 ## 현재 구현 범위 (1단계)
 
-React + Vite 화면과 Express API를 분리하고, Vite `/api` 프록시와 SQLite 연결을 구성했습니다. 첫 화면은 실제 `/api/health` 요청으로 서버와 DB 상태를 표시합니다. 9개 테이블 스키마가 있습니다. 회원가입, 로그인, 로그아웃, 내 정보 조회, 닉네임·비밀번호 변경 화면과 API가 동작합니다. 스토리 조회, 게임 및 선택형 단서 열람은 아직 구현 전입니다. 게임 구현 시 단서 본문은 사용자가 선택해 해금한 것만 서버에서 전송하고, 초기·오답별 열람 개수는 스토리별 DB 정책을 사용합니다.
+React + Vite 화면과 Express API를 분리하고, Vite `/api` 프록시와 SQLite 연결을 구성했습니다. 첫 화면은 실제 `/api/health` 요청으로 서버와 DB 상태를 표시합니다. 9개 테이블 스키마가 있습니다. 회원가입, 로그인, 로그아웃, 내 정보 조회, 닉네임·비밀번호 변경 화면과 API가 동작합니다. 공식 스토리 목록·상세 조회도 가능합니다. 게임 및 선택형 단서 열람은 아직 구현 전입니다. 게임 구현 시 단서 본문은 사용자가 선택해 해금한 것만 서버에서 전송하고, 초기·오답별 열람 개수는 스토리별 DB 정책을 사용합니다.
 
 ## 로컬 설치 및 실행
 
@@ -90,6 +90,7 @@ $env:Path = "$node24;$env:Path"
 & "$node24\npm.cmd" --version
 & "$node24\npm.cmd" ci
 & "$node24\npm.cmd" run db:init
+& "$node24\npm.cmd" run db:seed
 & "$node24\npm.cmd" run dev
 ```
 
@@ -101,7 +102,7 @@ $env:Path = "$node24;$env:Path"
 
 설정 예시는 [`backend/.env.example`](backend/.env.example)에 있습니다. 필요할 때 `backend/.env`로 복사하고 실제 비밀키를 설정하세요. `PORT`는 서버 포트, `NODE_ENV`는 실행 환경, `DATABASE_PATH`는 백엔드 디렉터리 기준 DB 경로(절대 경로도 가능), `JWT_SECRET`는 JWT 서명 키, `JWT_EXPIRES_IN`은 토큰 및 쿠키 만료 시간(예: `1h`), `APP_ORIGIN`은 브라우저의 정확한 출처, `TRUST_PROXY=1`은 신뢰할 수 있는 역방향 프록시 1단 구성을 뜻합니다. 상태 변경 요청은 `Origin`이 `APP_ORIGIN`과 일치해야 합니다. 개발 모드는 `.env` 없이도 실행되지만 운영 모드는 최소 32자의 무작위 `JWT_SECRET`가 없으면 시작하지 않습니다. 실제 `.env`, 비밀키, SQLite 파일은 Git에서 제외됩니다.
 
-`npm run db:init`은 스키마를 재실행해도 기존 데이터를 지우지 않습니다. `npm run dev`와 `npm start`도 시작 시 스키마를 초기화합니다. `npm run db:seed`에는 중복 삽입 방지 구조가 있으나 현재 공식 콘텐츠 파일이 비어 있어 0건을 삽입합니다. 8개 스토리 콘텐츠는 다음 단계 작업입니다.
+`npm run db:init`은 스키마를 재실행해도 기존 데이터를 지우지 않습니다. `npm run dev`와 `npm start`도 시작 시 스키마를 초기화합니다. `npm run db:seed`는 백엔드 전용 콘텐츠 파일의 공식 스토리 8개를 트랜잭션으로 삽입하고, 재실행하면 기존 공식 스토리를 건너뜁니다. 사용자·플레이 데이터는 지우지 않습니다.
 
 ```sh
 npm test
@@ -122,4 +123,21 @@ Node 24 호환성 검증에서는 기존 의존성 버전을 그대로 사용했
 
 API는 `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET/PATCH /api/auth/me`, `PATCH /api/auth/password`입니다. JWT는 `third_guess_token` HttpOnly·SameSite=Lax 쿠키에 저장하고 운영 모드에서 Secure 속성을 적용합니다. 페이지 새로고침 시 `/api/auth/me`로 로그인 상태를 복원합니다. 비밀번호는 bcrypt 해시로만 저장합니다. 로그인·가입·비밀번호 변경에는 15분당 20회 요청 제한을 적용합니다.
 
-브라우저에서 `http://localhost:5173`을 사용하세요. 다른 주소로 접속하면 `APP_ORIGIN`을 그 주소로 설정해야 상태 변경 API가 허용됩니다. 운영 환경은 실제 HTTPS 주소로 설정하세요. 로그아웃과 비밀번호 변경은 브라우저 쿠키를 지우지만 이미 탈취된 JWT를 만료 전 즉시 폐기하는 기능은 이번 범위에 없습니다. 공식 스토리·게임·랭킹은 아직 구현되지 않았습니다.
+브라우저에서 `http://localhost:5173`을 사용하세요. 다른 주소로 접속하면 `APP_ORIGIN`을 그 주소로 설정해야 상태 변경 API가 허용됩니다. 운영 환경은 실제 HTTPS 주소로 설정하세요. 로그아웃과 비밀번호 변경은 브라우저 쿠키를 지우지만 이미 탈취된 JWT를 만료 전 즉시 폐기하는 기능은 이번 범위에 없습니다. 게임·랭킹은 아직 구현되지 않았습니다.
+
+## 공식 스토리 (3단계)
+
+시드 콘텐츠는 백엔드의 [`officialStories.json`](backend/database/officialStories.json)에만 있습니다. `npm run db:seed`로 등록한 뒤 `/stories/official`에서 검색·난이도/카테고리 필터·정렬·페이지 이동을 사용할 수 있습니다. `/stories/:id`는 사건 설명, 질문, 단서 **제목**만 보여 줍니다. 게임 시작 버튼은 다음 단계 기능임을 안내합니다.
+
+| 제목 | 난이도 | 카테고리 | 단서 정책 I/A/B | 사건 개요 |
+|---|---|---|---|---|
+| 늦게 열린 가게 | EASY | DAILY | 4/1/1 | 제시간에 빵을 굽고도 늦게 문을 연 빵집 |
+| 비어 있는 우편함 | EASY | LOGIC | 3/1/1 | 집배원 방문 직후에도 비어 있는 우편함 |
+| 마지막 방송 | NORMAL | MYSTERY | 2/2/2 | 노래 제목만 보고 경찰에 신고한 진행자 |
+| 사라진 예약표 | NORMAL | DAILY | 3/1/2 | 이름이 지워졌지만 예정대로 입장한 이용자 |
+| 멈춘 전광판 | HARD | LOGIC | 2/2/1 | 버스가 떠나도 17:40을 표시하는 화면 |
+| 두 개의 영수증 | HARD | MYSTERY | 2/1/2 | 한 번 결제했는데 두 장의 종이를 받은 손님 |
+| 아무도 누르지 않은 호출 | EXPERT | MYSTERY | 1/1/2 | 빈 병실에서 같은 시각에 남는 호출 기록 |
+| 도착하지 않은 기록 | EXPERT | LOGIC | 1/2/1 | 전송 완료인데 보관소에는 없는 관측 파일 |
+
+공개 API는 `GET /api/stories`와 `GET /api/stories/:id`입니다. 목록의 `type`, `difficulty`, `category`, `search`, `sort`, `page`, `limit`를 지원합니다. `sort`는 `latest`, `popular`, `clearRate`; `limit` 최대 50입니다. 비회원도 조회할 수 있고 유효한 로그인 쿠키가 있으면 개인 `liked`, `progressStatus`가 반영됩니다. 잘못된 쿠키는 401입니다. 목록과 상세에는 정답 선택지, 해설, 잠긴 단서 본문을 포함하지 않습니다. 현재 플레이 기능이 없어 실제 좋아요·진행·클리어율 데이터는 초기값으로 표시됩니다.

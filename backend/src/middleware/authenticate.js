@@ -24,3 +24,8 @@ export function authenticate(db, secret) {
     }
   };
 }
+
+export function optionalAuthenticate(db, secret) {
+  const required = authenticate(db, secret);
+  return (req, res, next) => req.cookies?.[COOKIE_NAME] ? required(req, res, next) : next();
+}
