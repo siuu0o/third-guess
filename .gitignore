@@ -202,3 +202,7 @@ Thumbs.db
 # Temporary files
 tmp/
 temp/
+
+# SQLite journals and temporary databases
+*.db-journal
+*.sqlite-journal

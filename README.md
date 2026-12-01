@@ -66,3 +66,48 @@
 
 - 과목: 웹서비스설계
 - 구분: 2026학년도 2학기 Term Project
+
+## 현재 구현 범위 (1단계)
+
+React + Vite 화면과 Express API를 분리하고, Vite `/api` 프록시와 SQLite 연결을 구성했습니다. 첫 화면은 실제 `/api/health` 요청으로 서버와 DB 상태를 표시합니다. 9개 테이블 스키마 및 기본 헬스/API 404 테스트가 있습니다. 회원가입, 스토리 조회, 게임 및 선택형 단서 열람은 아직 구현 전입니다. 게임 구현 시 단서 본문은 사용자가 선택해 해금한 것만 서버에서 전송하고, 초기·오답별 열람 개수는 스토리별 DB 정책을 사용합니다.
+
+## 로컬 설치 및 실행
+
+Node.js 22 이상과 npm이 필요합니다. 현재 검증 환경은 Windows 11, Node.js 24.22.3, npm 11.19.1입니다(이전 Node.js 22.23.2, npm 10.9.8에서도 검증). 저장소 루트(`three-guess`)에서 실행합니다.
+
+```sh
+npm install
+npm run db:init
+npm run dev
+```
+
+현재 사용자 환경의 NVM 2.0.0 shim은 `npm` 실행을 NVM4306으로 차단하며, `npm.cmd`는 PATH에 없습니다. 설치된 Node 24 경로를 세션 PATH 앞에 두고 해당 버전의 `npm.cmd`를 직접 호출하면 실행됩니다. 이 방법은 NVM 설정이나 보안 기능을 변경하지 않습니다.
+
+```powershell
+$node24 = 'C:\Users\kimsi\AppData\Local\Author Software\nvm\installs\v24.22.3'
+$env:Path = "$node24;$env:Path"
+& "$node24\node.exe" --version
+& "$node24\npm.cmd" --version
+& "$node24\npm.cmd" ci
+& "$node24\npm.cmd" run db:init
+& "$node24\npm.cmd" run dev
+```
+
+새 터미널마다 PATH 설정이 필요합니다. NVM shim의 신뢰 오류 자체를 복구하려면 설치된 npm 파일의 변경이 예상된 것인지 확인한 뒤 NVM 안내에 따라 신뢰할 수 있는 설치에서 `nvm reshim` 또는 해당 Node 버전 재설치를 진행해야 합니다. NVM이 레지스트리 접근 거부를 보고하면 사용자 권한/관리자 정책 확인이 필요합니다. 무결성 검증을 끄거나 신뢰하지 않는 파일을 무조건 등록하지 마세요.
+
+프론트엔드: http://localhost:5173 · API: http://localhost:3000/api/health. `npm run dev`는 둘 다 실행하며, 브라우저에서 `/api/health` 요청은 Vite 프록시가 Express로 전달합니다. `npm start`는 백엔드만 실행하고, `npm run build` 이후에는 빌드된 프론트엔드도 http://localhost:3000 에서 제공합니다.
+
+## 환경변수 및 데이터베이스
+
+설정 예시는 [`backend/.env.example`](backend/.env.example)에 있습니다. 필요할 때 `backend/.env`로 복사하고 실제 비밀키를 설정하세요. `PORT`는 서버 포트, `NODE_ENV`는 실행 환경, `DATABASE_PATH`는 백엔드 디렉터리 기준 DB 경로(절대 경로도 가능), `JWT_SECRET`와 `JWT_EXPIRES_IN`은 이후 인증 단계에 사용할 값, `APP_ORIGIN`과 `TRUST_PROXY`는 이후 쿠키/프록시 보안 설정용입니다. 현재 인증 API가 없어 JWT 설정값은 아직 사용되지 않습니다. 실제 `.env`, 비밀키, SQLite 파일은 Git에서 제외됩니다.
+
+`npm run db:init`은 스키마를 재실행해도 기존 데이터를 지우지 않습니다. `npm run dev`와 `npm start`도 시작 시 스키마를 초기화합니다. `npm run db:seed`에는 중복 삽입 방지 구조가 있으나 현재 공식 콘텐츠 파일이 비어 있어 0건을 삽입합니다. 8개 스토리 콘텐츠는 다음 단계 작업입니다.
+
+```sh
+npm test
+npm run build
+```
+
+백엔드 테스트는 임시 메모리 SQLite를 사용합니다. 스키마는 [`backend/database/schema.sql`](backend/database/schema.sql)에 있습니다. 개발 기준은 [개발 명세서](THIRD_GUESS_DEVELOPMENT_SPEC_v3.md)입니다. JCloud 배포는 진행하지 않았습니다.
+
+Node 24 호환성 검증에서는 기존 의존성 버전을 그대로 사용했습니다. 실제 설치 버전 및 테스트 결과는 [`docs/TEST.md`](docs/TEST.md)에 기록했습니다.
