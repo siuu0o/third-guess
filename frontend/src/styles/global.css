@@ -20,6 +20,11 @@ p { color: var(--muted); }
 .header-links { display: flex; align-items: center; gap: 20px; }
 .header-links a { text-decoration: none; }
 .page-narrow { max-width: 680px; padding-block: 52px; }
+.account-tabs { max-width: 960px; display: flex; gap: 8px; padding-top: 40px; border-bottom: 1px solid var(--border); }
+.account-tabs a { min-height: 44px; padding: 9px 20px; border: 1px solid transparent; border-radius: var(--radius) var(--radius) 0 0; color: var(--muted); text-decoration: none; font-weight: 700; }
+.account-tabs a:hover { color: var(--text); }
+.account-tabs a[aria-current='page'] { border-color: var(--border); border-bottom-color: var(--surface); background: var(--surface); color: var(--primary); }
+.account-tabs + main { padding-top: 28px; }
 .hero { padding-block: 88px; }
 .hero-actions { margin-top: 28px; }
 .button-link, button:not(.text-button) { display: inline-flex; justify-content: center; align-items: center; min-height: 44px; border: 1px solid var(--primary); border-radius: var(--radius); background: var(--primary); color: var(--bg); padding: 10px 18px; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; transition: background-color 150ms ease, color 150ms ease; }
@@ -33,6 +38,7 @@ button:disabled { cursor: wait; opacity: .65; }
 .form-card input:focus-visible, button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .form-card button { margin-top: 12px; }
 @media (max-width: 620px) { .header-inner { align-items: flex-start; flex-direction: column; } .header-links { flex-wrap: wrap; gap: 14px; } .hero { padding-block: 56px; } .form-card { padding: 18px; } }
+@media (max-width: 620px) { .account-tabs a { flex: 1; text-align: center; padding-inline: 10px; } }
 @media (prefers-reduced-motion: reduce) { .button-link, button { transition: none; } }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .secondary-link { background: transparent; color: var(--primary); }
@@ -95,3 +101,27 @@ button:disabled { cursor: wait; opacity: .65; }
 .result-attempts li, .result-clues li { margin: 12px 0; }
 .result-clues p { margin: 4px 0 18px; }
 @media (max-width: 780px) { .game-layout { grid-template-columns: 1fr; gap: 8px; } .answer-panel { position: static; } .game-heading { align-items: flex-start; flex-direction: column; } }
+.editor-page, .my-stories-page { max-width: 960px; padding-block: 48px; }
+.editor-sections { display: grid; gap: 22px; margin: 28px 0; }
+.editor-section { min-width: 0; display: grid; gap: 14px; padding: 24px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.editor-section legend { color: var(--primary); font-weight: 700; font-size: 19px; padding: 0 8px; }
+.editor-section label { display: grid; gap: 5px; color: var(--text); font-weight: 600; }
+.editor-section input:not([type='radio']), .editor-section select, .editor-section textarea { width: 100%; min-width: 0; min-height: 44px; padding: 9px 11px; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 6px; font: inherit; }
+.editor-section textarea { resize: vertical; white-space: pre-wrap; }
+.editor-section :is(input,select,textarea):focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.editor-two, .editor-three { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+.editor-three { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.editor-item { display: grid; gap: 10px; border-top: 1px solid var(--border); padding-top: 16px; }
+.editor-item-head, .editor-choice, .editor-actions, .my-story-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.editor-item-head { justify-content: space-between; }
+.editor-choice { padding: 12px 0; border-top: 1px solid var(--border); }
+.editor-choice > label:last-child { flex: 1; min-width: 200px; }
+.editor-choice .correct-radio { display: flex; align-items: center; min-width: 70px; }
+.editor-actions { margin: 24px 0; }
+.preview-panel { margin-top: 24px; }
+.preview-panel li { margin-block: 10px; }
+.preview-panel p { white-space: pre-wrap; }
+.my-story-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; margin-top: 28px; }
+.my-story-actions { margin-top: auto; }
+.community-intro { margin-bottom: 24px; }
+@media (max-width: 620px) { .editor-two, .editor-three, .my-story-list { grid-template-columns: 1fr; } .editor-section { padding: 18px; } }

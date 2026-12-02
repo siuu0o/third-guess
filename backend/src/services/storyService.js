@@ -67,7 +67,7 @@ export function listStories(db, query, userId = 0) {
 
 export function getStory(db, rawId, userId = 0) {
   const id = positiveInteger(rawId);
-  const row = db.prepare(`SELECT s.id,s.title,s.type,s.description,s.question,s.category,s.difficulty,s.thumbnail,
+  const row = db.prepare(`SELECT s.id,s.title,s.type,s.author_id,s.description,s.question,s.category,s.difficulty,s.thumbnail,
     s.initial_clue_limit,s.first_wrong_clue_bonus,s.second_wrong_clue_bonus,s.published_at,
     u.nickname AS author, ${statsSql},
     EXISTS(SELECT 1 FROM story_likes sl WHERE sl.story_id=s.id AND sl.user_id=?) AS liked,
@@ -78,7 +78,7 @@ export function getStory(db, rawId, userId = 0) {
   const clues = db.prepare('SELECT id,title FROM clues WHERE story_id=? ORDER BY display_order').all(id);
   const lastSession = userId ? db.prepare(`SELECT id FROM game_sessions WHERE story_id=? AND user_id=?
     ORDER BY CASE WHEN status='IN_PROGRESS' THEN 0 ELSE 1 END, started_at DESC, id DESC LIMIT 1`).get(id, userId) : null;
-  return { ...publicFields(row), description: row.description, question: row.question,
+  return { ...publicFields(row), isAuthor: row.type === 'COMMUNITY' && row.author_id === userId, description: row.description, question: row.question,
     cluePolicy: { initial: row.initial_clue_limit, afterFirstWrong: row.first_wrong_clue_bonus, afterSecondWrong: row.second_wrong_clue_bonus },
     totalClues: clues.length, clues, lastSessionId: lastSession?.id ?? null };
 }

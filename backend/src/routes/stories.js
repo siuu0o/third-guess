@@ -1,9 +1,18 @@
 import { Router } from 'express';
-import { optionalAuthenticate } from '../middleware/authenticate.js';
+import { authenticate, optionalAuthenticate } from '../middleware/authenticate.js';
 import { listStories, getStory } from '../services/storyService.js';
+import { createCommunityStory, getCommunityStoryForEdit, updateCommunityStory, setCommunityStoryStatus, deleteCommunityStory } from '../services/communityStoryService.js';
+
+const wrap = (handler) => (req, res, next) => { try { handler(req, res); } catch (error) { next(error); } };
 
 export function createStoriesRouter(db, { secret }) {
   const router = Router();
+  const required = authenticate(db, secret);
+  router.post('/', required, wrap((req, res) => res.status(201).json(createCommunityStory(db, req.user.id, req.body))));
+  router.get('/:id/edit', required, wrap((req, res) => res.json(getCommunityStoryForEdit(db, req.params.id, req.user.id))));
+  router.put('/:id', required, wrap((req, res) => res.json(updateCommunityStory(db, req.params.id, req.user.id, req.body))));
+  router.patch('/:id/status', required, wrap((req, res) => res.json(setCommunityStoryStatus(db, req.params.id, req.user.id, req.body))));
+  router.delete('/:id', required, wrap((req, res) => { deleteCommunityStory(db, req.params.id, req.user.id); res.status(204).end(); }));
   router.use(optionalAuthenticate(db, secret));
   router.get('/', (req, res, next) => {
     try { res.json(listStories(db, req.query, req.user?.id)); } catch (error) { next(error); }

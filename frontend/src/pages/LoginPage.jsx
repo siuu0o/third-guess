@@ -20,7 +20,7 @@ export default function LoginPage() {
     try {
       await login(values);
       const target = location.state?.from;
-      navigate(typeof target === 'string' && target.startsWith('/') && !target.startsWith('//') ? target : '/mypage', { replace: true });
+      navigate(typeof target === 'string' && target.startsWith('/') && !target.startsWith('//') ? target : '/stories/official', { replace: true });
     } catch (failure) {
       setError(failure.message);
     } finally {

@@ -98,3 +98,95 @@ PowerShell 명령에서 `$node24`는 `C:\Users\kimsi\AppData\Local\Author Softwa
 실제 HTTP 확인은 별도 `backend/database/game-smoke.db`에 공식 스토리를 시드하고 Vite 프록시 `http://localhost:5173/api`를 통해 수행했다. 사용자 A는 한 단서 해금·첫 오답 뒤 서버를 재시작했고, 세션 조회에서 시도 1회·해금 1개가 복원됐다. 이어 두 번째 제출에서 `CLEARED`, 결과 200·전체 단서 6개·제출 기록 2개를 확인했다. 사용자 B는 세 번 오답으로 `FAILED`, 결과 200·전체 단서 6개·제출 기록 3개를 확인했다. 검증 후 임시 DB는 제거했다. 기존 사용자 DB와 공식 시드 파일은 변경하지 않았다.
 
 점수·랭킹은 이번 범위 밖이다. `scoreEarned:null`은 0점이 아니라 아직 계산하지 않았다는 뜻이며, `score_records`는 생성하지 않는다. 브라우저에서 마우스·키보드로 화면을 직접 조작하는 수동 검증은 수행하지 않았다.
+
+## 6단계 사용자 스토리 검증
+
+환경: Windows 11, `C:\Users\kimsi\AppData\Local\Author Software\nvm\installs\v24.22.3`의 Node.js 24.22.3과 npm 11.19.1. NVM 설정은 변경하지 않았다. DB 스키마·공식 시드·의존성 버전 변경 없음. 별도 인메모리 SQLite에서 HTTP(Supertest) 요청으로 검증해 기존 사용자 DB를 건드리지 않았다.
+
+```powershell
+$node24 = 'C:\Users\kimsi\AppData\Local\Author Software\nvm\installs\v24.22.3'
+$env:Path = "$node24;$env:Path"
+& "$node24\npm.cmd" test
+& "$node24\npm.cmd" run build
+```
+
+| 명령/시나리오 | 실제 결과 | 상태 |
+|---|---|---|
+| `npm test` | 기존 31개와 커뮤니티 테스트 9개, 총 40개 통과 | PASS |
+| 별도 DB 프로덕션 실행 | `NODE_ENV=production`, 포트 31876에서 `/api/health` → `status:ok,database:ok`, `/stories/community` → HTML 200 | PASS |
+| `npm run build` | Vite 6.4.6 프로덕션 빌드 성공 | PASS |
+| 인증·CSRF | 비로그인 생성 401, Origin 누락 403, 서버 관리 필드 위조 400 | PASS |
+| 작성·게시 | 제목만 있는 임시저장 201, 불완전 게시 400, 완전한 스토리 게시 200 | PASS |
+| 입력 검증 | 잘못된 카테고리·난이도·중복 단서·중복/부족 선택지·정답 인덱스·정책·본문 길이 거절 | PASS |
+| 권한 | 타인 편집·수정·삭제 403, 공식 스토리 회원 수정·삭제 403 | PASS |
+| 공개 범위 | DRAFT/PRIVATE 상세 404, PUBLISHED 공개 목록·상세 200, 일반 응답에 해설·단서 본문 없음 | PASS |
+| 변경·상태 | 미플레이 스토리 수정 200, 비공개 후 재게시 200, 플레이 후 내용 변경 409 `STORY_LOCKED` | PASS |
+| 삭제 | 미사용 DRAFT 물리 삭제, 플레이한 스토리 소프트 삭제 및 게임 기록 보존 | PASS |
+| 트랜잭션 롤백 | 선택지 삽입 강제 오류로 PUT 500, 제목·단서·선택지 이전 값 유지 | PASS |
+| 사용자 A → B HTTP 전체 흐름 | A 작성·게시, B 시작·단서 열람·정답 제출·결과 조회; 공식 점수 기록 0건 | PASS |
+
+테스트의 강제 DB 오류는 롤백을 확인하기 위한 것이며 해당 케이스에서는 서버 오류 로그가 의도적으로 출력된다. 실제 브라우저에서 제작 폼을 마우스·키보드로 조작하는 수동 검증과 외부 배포는 수행하지 않았다.
+
+## 2026-12-02 Windows Smart App Control 네이티브 모듈 차단 재진단
+
+현재 브랜치 `feature/story-editor`, Node.js 24.22.3, npm 11.19.1. 기존 SQLite 파일·시드·사용자·게임 기록은 변경하거나 삭제하지 않았다. 이 절의 실패 결과는 위의 2026-12-01 통과 결과를 현재 PC에서 재검증한 결과이며, 과거 통과를 현재 통과로 간주하지 않는다.
+
+| 항목 | 실제 관찰 | 결과 |
+|---|---|---|
+| 네이티브 로드 | `node -e "require('better-sqlite3')(':memory:')"`에서 `ERR_DLOPEN_FAILED`, Application Control 차단 | FAIL |
+| CodeIntegrity | Operational 이벤트 3077/3033이 `better_sqlite3.node`와 정책 ID `{0283ac0f-fff1-49ae-ada1-8a933130cad6}` 기록 | 원인 확인 |
+| 서명 | `Get-AuthenticodeSignature`는 `NotSigned`; 연관된 이벤트 3089의 `TotalSignatureCount=0` | 원인 확인 |
+| 파일/패키지 | SHA-256 `2DD1D274AD5FDB100698EF6755A3670B8728F448F9486471EE4DEE5F30146533`; 설치 버전 `better-sqlite3@11.10.0`, x64 PE, npm lock의 원본은 npm registry | 확인 |
+| ABI | Node의 `process.versions.modules=137`, 바이너리에서 `node_register_module_v137` 식별 | ABI 일치; 현재 로드는 정책에 차단 |
+| 실제 백엔드 | 별도 임시 DB 경로로 `node backend/src/server.js` 실행 시 로드 차단으로 종료 코드 1 | FAIL |
+| Health Check | `/api/health`에 연결할 서버가 없어 요청 실패 | FAIL |
+| `npm test` | 5개 테스트 파일, 40개 모두 동일한 네이티브 로드 차단으로 실패 | FAIL |
+| `npm run build` | Vite 6.4.6, 1608개 모듈 변환, 빌드 성공 | PASS |
+
+정책 ID는 Microsoft의 `VerifiedAndReputableDesktop` Smart App Control 정책과 일치한다. 실제 정책 파일도 `%windir%\System32\CodeIntegrity\CIPolicies\Active`에 존재한다. `CiTool.exe -lp -json`은 접근 거부(-2147024891)로 전체 정책 열거를 제공하지 않았지만, 이벤트 3077의 직접적인 정책 ID로 차단 주체를 식별했다. Node 실행 파일 자체의 Authenticode 상태는 `Valid`다. `.node` 파일은 2026-12-01 16:52에 작성됐고 같은 날 테스트는 40/40 통과했으므로 이번 문제를 Node ABI 오류로 해석할 근거가 없다. 정책 적용 시점 또는 평판 판정이 달라진 정확한 계기는 확인되지 않았다. OneDrive 경로가 직접 원인이라는 근거도 없다.
+
+현재 바이너리는 빌드 산출물(`.pdb`, `.iobj` 등과 함께 존재)이며 서명되지 않았다. npm lock의 tarball 무결성 값은 로컬에서 생성된 `.node` 파일 자체의 서명 또는 신뢰성을 증명하지 않는다. 동일한 소스를 재빌드하거나 npm을 재설치해도 유효한 코드 서명을 자동으로 얻지 못하므로 현재 정책에서 성공을 보장하지 않는다. 보안 기능 비활성화, 예외 등록 시도, 정책 파일 변경, DLL 경로 이동은 수행하지 않았다. WSL은 이 PC에 미설치 상태다. 안전한 후속 경로는 신뢰 가능한 발급자의 서명된 호환 바이너리를 확인하거나, Windows 보안 정책을 유지한 별도 Linux 개발 환경을 사용한 뒤 Node 24에서 전체 테스트·개발 서버·Health Check를 다시 검증하는 것이다. [Microsoft 정책 ID 설명](https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/operations/inbox-appcontrol-policies), [Microsoft Smart App Control FAQ](https://support.microsoft.com/en-us/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions).
+
+## 2026-12-02 `node:sqlite` 전환 및 해결 검증
+
+환경: Windows 11, Node.js **24.22.3**, npm **11.19.1**, 내장 SQLite **3.54.1**. Smart App Control·NVM 정책·bcrypt·`schema.sql`·게임 규칙은 변경하지 않았다. `better-sqlite3@11.10.0`만 npm 의존성에서 제거하고 루트/백엔드 `engines.node`를 `>=24.22.3 <25`로 일치시켰다. `npm install --offline --no-audit --no-fund`는 성공했고 `npm ls --depth=0`에 `bcrypt@5.1.1` 유지 및 `better-sqlite3` 미설치를 확인했다. lockfile에는 새 SQLite 패키지가 없다.
+
+백업: 원본 `backend/database/game.db`는 WAL 파일에 미반영 데이터가 있어 단순 파일 복사를 사용하지 않았다. `node:sqlite`의 `backup()`으로 `backend/database/phase-node-sqlite-backup-20261202.db`를 생성했다. 아래 표의 9개 테이블 모두 원본·백업·검증 복사본(스키마 초기화 후 재접속)에서 동일했다. 사용자 ID·비밀번호 해시의 SHA-256 비교값도 일치했으며 원본/복사본에서 `integrity_check=ok`, `foreign_key_check` 0건이다. 검증 복사본만 정리하고 백업과 원본은 유지했다. 첫 검증 스크립트는 상대 경로를 백엔드 기준으로 잘못 해석해 빈 테스트 DB를 만들었지만, 절대 경로로 수정해 재검증했고 그 빈 테스트 DB만 정리했다. 원본 DB는 이 과정에서 열람만 했다.
+
+| users | stories | clues | choices | game_sessions | clue_unlocks | answer_attempts | story_likes | score_records |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 8 (공식 8, 사용자 0) | 60 | 48 | 3 | 12 | 4 | 0 | 0 |
+
+어댑터는 `DatabaseSync`를 `allowExtension:false`, `timeout:5000`, 외래키 활성화, `readBigInts:false`로 연다. `pragma`는 사용 중인 안전한 구문만 허용한다. 행은 null prototype에서 일반 객체로 변환하고 `get()`의 미조회는 `undefined`, `all()`은 배열이다. `run()`의 `changes`/`lastInsertRowid`는 안전한 정수 number로 유지한다. 인증의 UNIQUE만 실제 확장 오류 코드 `2067`로 판별하며 CHECK `275`, FK `787`, 잠금 `5`는 중복 오류로 취급하지 않는다. 비동기·중첩 트랜잭션을 거절하고 BEGIN/COMMIT/ROLLBACK 실패 단계를 구분한다. Vitest 2의 구형 Vite 해석기는 `node:sqlite` 직접 import를 처리하지 못하므로 Node의 `createRequire`로 내장 모듈을 로드한다. 트랜잭션 동기 콜백의 반환값이 Promise이면 롤백하고 거절한다. `readBigInts:false`에서 JavaScript 안전 범위를 넘는 64비트 정수 조회는 `ERR_OUT_OF_RANGE`가 되며 별도 테스트에서 확인했다. 현행 스키마의 ID·카운트는 안전 범위 안에 있다.
+
+| 명령/시나리오 | 실제 결과 | 상태 |
+|---|---|---|
+| `npm install --offline --no-audit --no-fund` | up to date; bcrypt 유지, better-sqlite3 제거 | PASS |
+| `npm run db:init` (별도 DB) | 9개 테이블 생성 | PASS |
+| `npm run db:seed` 두 번 (별도 DB) | 공식 스토리 삽입 8건 → 0건, 단서 60·선택지 48 | PASS |
+| `npm test` | 기존 40개 + 어댑터 5개 = **45/45 통과** | PASS |
+| `npm run build` | Vite 6.4.6, 1608개 모듈 변환 성공 | PASS |
+| Express 개발 서버 | 별도 DB에서 기동, `localhost:3000/api/health` → `ok/ok` | PASS |
+| Vite 개발 서버·프록시 | `localhost:5173/api/health` → `ok/ok`, `/stories/community` HTML 200 | PASS |
+| README의 `npm run dev` | Node 24 직접 경로로 두 서버 동시 기동; 직접/프록시 Health Check `ok/ok`, 홈 HTML 200 | PASS |
+| 실제 HTTP 인증·공식 게임 | 사용자 A/B 가입·로그인·`/auth/me`, 공식 목록 8건, B가 공식 스토리 1회 제출로 `CLEARED` | PASS |
+| 실제 HTTP 사용자 스토리 | A가 생성·게시, B 공개 조회·단서 열람·1회 제출 `CLEARED`; 공개 응답에 해설/단서 본문 없음 | PASS |
+| 프로덕션 서버 | 별도 DB·포트 3100에서 Health Check `ok/ok`, 사용자 스토리 HTML 200·공개 목록 1건 | PASS |
+| 기존 DB 복사본 | 초기화·재접속 후 9개 테이블 건수, 사용자 해시, 무결성·외래키 상태 보존 | PASS |
+
+실제 HTTP 검증은 `DATABASE_PATH=./database/node-sqlite-smoke.db`의 테스트 전용 DB에서 수행했다. PowerShell 5.1의 한글 JSON 기본 인코딩으로 첫 사용자 스토리 요청이 중복 선택지 400을 반환하여 요청 본문을 명시적 UTF-8 바이트로 재전송했고 게시·게임 결과가 정상임을 확인했다. Vite의 esbuild 사전 번들은 Codex 파일 접근 샌드박스 안에서 상위 디렉터리 접근 거부로 실패했으나, 같은 명령을 제한 밖에서 실행하자 정상 기동했다. 이는 SQLite 드라이버나 Smart App Control 추가 차단이 아니며 CodeIntegrity 새 차단 이벤트도 없었다. 이 검증에서 앱 코드의 Vite 설정은 변경하지 않았다. 별도의 `node-sqlite-run-dev.db`로 README의 `npm run dev` 명령도 검증했다. 두 서버를 종료한 후 테스트 DB와 진단 로그는 정리했으며 기존 DB와 백업은 유지했다. JCloud의 Node 24 제공 여부와 실제 외부 배포는 아직 확인하지 않았다. `node:sqlite`는 Node 24.22.3에서 Stability 1.2(Release candidate)이므로 런타임 업그레이드 시 호환성 테스트가 필요하다.
+
+## 2026-12-03 6단계·SQLite 전환·UI 개선 인계 검증
+
+환경: Windows 11, PowerShell, `feature/story-editor`, Node.js **24.22.3**, npm **11.19.1**. Node 24의 직접 설치 경로를 PATH 앞에 두고 실행했다. 기존 DB, 백업, 스키마, API, 인증 및 게임 코드는 이번 문서 정리에서 변경하지 않았다. 6단계 구현·드라이버 전환의 세부 근거와 과거 실패/해결 기록은 위 절에 유지한다.
+
+| 항목 | 명령 또는 근거 | 실제 결과 | 상태 |
+|---|---|---|---|
+| 백엔드 전체 회귀 | `& "$node24\npm.cmd" test` | 6개 테스트 파일, **45/45 통과** (인증 9, 스토리 8, 게임 12, 사용자 스토리 9, SQLite 어댑터 5, Health 2) | PASS |
+| 프론트엔드 프로덕션 빌드 | `& "$node24\npm.cmd" run build` | Vite 6.4.6, 1609개 모듈 변환, 빌드 성공 | PASS |
+| 사용자 직접 UI 검증 | 사용자가 직접 보고한 23개 항목 | **20개 완료**, 아래 3개는 직접 검증 미실시 | 사용자 보고 |
+| 로그인 후 상단바 제작 버튼 제거 | 사용자 직접 검증 | 실행하지 않음. 소스에는 해당 헤더 링크가 없음 | 미검증 |
+| UI 개선 이후 자동화 테스트 전체 통과 | 사용자 직접 검증 | 사용자는 미실시. 위 `npm test` 재실행에서 45/45 통과 | 직접 검증 미실시 / 자동화 PASS |
+| PC 및 모바일 반응형 UI | 사용자 직접 검증 | 실행하지 않음. CSS에 모바일 규칙은 있으나 기기별 배치는 미확인 | 미검증 |
+
+위 20개 직접 검증 완료 항목의 개별 목록과 브라우저·기기 조건은 제공되지 않았다. 따라서 항목별 PASS로 추정하지 않는다. 추가 수동 검증은 사용자의 요청에 따라 수행하지 않는다. 테스트 실행 중 롤백 확인용 강제 DB 오류 로그가 출력됐지만 테스트 실패는 없었다. `npm test`는 테스트 전용 인메모리 DB를 사용한다.

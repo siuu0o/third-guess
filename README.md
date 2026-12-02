@@ -11,7 +11,7 @@
 플레이어는 주어진 사건 설명과 단서를 분석하여
 최대 3회의 정답 제출 기회 안에 사건의 진실을 밝혀야 합니다.
 
-## 주요 기능
+## 주요 기능 (계획 포함)
 
 - 회원가입 및 로그인
 - 공식 스토리 플레이
@@ -43,7 +43,7 @@
 ### Database
 
 - SQLite
-- better-sqlite3
+- Node.js 내장 `node:sqlite` (`DatabaseSync`)
 
 ### Test
 
@@ -60,7 +60,7 @@
 
 ## 개발 상태
 
-개발 환경, 회원 인증, 공식 스토리 8개 시드·공개 조회, 핵심 게임·선택형 단서 해금을 구현했습니다. 점수·랭킹은 후속 단계입니다.
+개발 환경, 회원 인증, 공식 스토리 8개 시드·공개 조회, 핵심 게임·선택형 단서 해금, 사용자 스토리 제작·임시저장·게시·비공개·삭제를 구현했습니다. Windows Smart App Control의 네이티브 모듈 차단에 대응해 SQLite 연결을 `node:sqlite`로 전환했고, 로그인·상단 메뉴·사용자 정보 화면의 이동 구조를 정리했습니다. 2026-12-03 회귀 테스트는 45/45 통과했고 프론트엔드 빌드도 성공했습니다. 사용자 직접 UI 검증은 23개 중 20개 완료이며 미검증 3개는 아래와 [테스트 기록](docs/TEST.md)에 구분했습니다. 점수·랭킹·좋아요는 후속 단계입니다.
 
 ## 프로젝트 정보
 
@@ -69,11 +69,11 @@
 
 ## 구현 범위
 
-React + Vite 화면과 Express API를 분리하고, Vite `/api` 프록시와 SQLite 연결을 구성했습니다. 9개 테이블 스키마를 사용합니다. 회원 인증, 공식 스토리 목록·상세, 게임 시작·이어하기·재도전, 선택형 단서 해금, 3회 정답 제출 및 결과 화면이 동작합니다. 진행 중에는 사용자가 직접 해금한 단서 본문만 서버에서 전송하며, 최초·오답별 열람 개수는 스토리별 DB 정책을 사용합니다.
+React + Vite 화면과 Express API를 분리하고, Vite `/api` 프록시와 SQLite 연결을 구성했습니다. 9개 테이블 스키마를 사용합니다. 회원 인증, 공식·사용자 스토리 목록·상세, 사용자 스토리 제작·게시·관리, 게임 시작·이어하기·재도전, 선택형 단서 해금, 3회 정답 제출 및 결과 화면이 동작합니다. 진행 중에는 사용자가 직접 해금한 단서 본문만 서버에서 전송하며, 최초·오답별 열람 개수는 스토리별 DB 정책을 사용합니다.
 
 ## 로컬 설치 및 실행
 
-Node.js 22 이상과 npm이 필요합니다. 현재 검증 환경은 Windows 11, Node.js 24.22.3, npm 11.19.1입니다(이전 Node.js 22.23.2, npm 10.9.8에서도 검증). 저장소 루트(`three-guess`)에서 실행합니다.
+Node.js 24.22.3 이상 25 미만과 npm이 필요합니다. 현재 검증 환경은 Windows 11, Node.js 24.22.3, npm 11.19.1입니다. 이전 Node.js 22.23.2 검증은 `better-sqlite3`을 사용하던 과거 버전의 결과입니다. 저장소 루트(`three-guess`)에서 실행합니다.
 
 ```sh
 npm install
@@ -96,6 +96,8 @@ $env:Path = "$node24;$env:Path"
 
 새 터미널마다 PATH 설정이 필요합니다. NVM shim의 신뢰 오류 자체를 복구하려면 설치된 npm 파일의 변경이 예상된 것인지 확인한 뒤 NVM 안내에 따라 신뢰할 수 있는 설치에서 `nvm reshim` 또는 해당 Node 버전 재설치를 진행해야 합니다. NVM이 레지스트리 접근 거부를 보고하면 사용자 권한/관리자 정책 확인이 필요합니다. 무결성 검증을 끄거나 신뢰하지 않는 파일을 무조건 등록하지 마세요.
 
+**Windows 11 Smart App Control 기록 (2026-12-02, 전환 전):** 이 PC에서 `better_sqlite3.node`가 정책 `{0283ac0f-fff1-49ae-ada1-8a933130cad6}`에 차단되어 당시 백엔드 시작과 테스트 40개가 실패했습니다. 2026-12-01의 40/40 통과 기록과 이 차단 기록은 [테스트 문서](docs/TEST.md)에 유지했습니다. **현재 코드는 `node:sqlite`로 전환되어** 같은 Windows PC에서 테스트 45개, 개발·프로덕션 서버 및 Health Check를 재검증했습니다. Smart App Control과 NVM 무결성 검증은 변경하지 않았습니다.
+
 프론트엔드: http://localhost:5173 · API: http://localhost:3000/api/health. `npm run dev`는 둘 다 실행하며, 브라우저에서 `/api/health` 요청은 Vite 프록시가 Express로 전달합니다. `npm start`는 백엔드만 실행하고, `npm run build` 이후에는 빌드된 프론트엔드도 http://localhost:3000 에서 제공합니다.
 
 ## 환경변수 및 데이터베이스
@@ -111,19 +113,20 @@ npm run build
 
 백엔드 테스트는 임시 메모리 SQLite를 사용합니다. 스키마는 [`backend/database/schema.sql`](backend/database/schema.sql)에 있습니다. 개발 기준은 [개발 명세서](THIRD_GUESS_DEVELOPMENT_SPEC_v3.md)입니다. JCloud 배포는 진행하지 않았습니다.
 
-Node 24 호환성 검증에서는 기존 의존성 버전을 그대로 사용했습니다. 실제 설치 버전 및 테스트 결과는 [`docs/TEST.md`](docs/TEST.md)에 기록했습니다.
+초기 Node 24 호환성 검증에서는 당시 의존성 버전을 유지했습니다. 이후 Smart App Control 차단에 대응해 `better-sqlite3`만 제거하고 `node:sqlite`로 전환했으며 bcrypt와 다른 npm 의존성 버전은 유지했습니다. 현재 설치 버전과 시점별 테스트 결과는 [`docs/TEST.md`](docs/TEST.md)에 구분해 기록했습니다.
 
 ## 회원 인증 (2단계)
 
 | 화면 | 기능 |
 |---|---|
 | `/register` | 아이디·닉네임·비밀번호 입력 및 가입 |
-| `/login` | 로그인, 보호 페이지에서 돌아갈 경로 복귀 |
-| `/mypage` | 로그인 필요, 닉네임·비밀번호 변경 |
+| `/login` | 로그인, 일반 로그인 후 `/stories/official` 이동, 보호 페이지에서 돌아갈 경로 복귀, 회원가입 링크 |
+| `/mypage` | 로그인 필요, 기본 메뉴인 내 스토리에서 작성 목록·상태·관리 기능 표시 |
+| `/mypage/profile` | 내 정보 메뉴, 계정 정보·닉네임·비밀번호 변경 |
 
 API는 `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET/PATCH /api/auth/me`, `PATCH /api/auth/password`입니다. JWT는 `third_guess_token` HttpOnly·SameSite=Lax 쿠키에 저장하고 운영 모드에서 Secure 속성을 적용합니다. 페이지 새로고침 시 `/api/auth/me`로 로그인 상태를 복원합니다. 비밀번호는 bcrypt 해시로만 저장합니다. 로그인·가입·비밀번호 변경에는 15분당 20회 요청 제한을 적용합니다.
 
-브라우저에서 `http://localhost:5173`을 사용하세요. 다른 주소로 접속하면 `APP_ORIGIN`을 그 주소로 설정해야 상태 변경 API가 허용됩니다. 운영 환경은 실제 HTTPS 주소로 설정하세요. 로그아웃과 비밀번호 변경은 브라우저 쿠키를 지우지만 이미 탈취된 JWT를 만료 전 즉시 폐기하는 기능은 이번 범위에 없습니다. 게임·랭킹은 아직 구현되지 않았습니다.
+브라우저에서 `http://localhost:5173`을 사용하세요. 다른 주소로 접속하면 `APP_ORIGIN`을 그 주소로 설정해야 상태 변경 API가 허용됩니다. 운영 환경은 실제 HTTPS 주소로 설정하세요. 로그아웃과 비밀번호 변경은 브라우저 쿠키를 지우지만 이미 탈취된 JWT를 만료 전 즉시 폐기하는 기능은 이번 범위에 없습니다. 랭킹은 후속 단계입니다.
 
 ## 공식 스토리 (3단계)
 
@@ -158,3 +161,37 @@ API는 `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout
 | `POST /api/games/:id/retry` | 종료된 세션에서 새 도전 생성 |
 
 상태 변경은 기존 `APP_ORIGIN` 검사를 거치며 답 제출과 단서 해금에는 요청 제한을 적용합니다. 브라우저는 `crypto.randomUUID()`로 제출 ID를 만들고, 응답 유실 시 같은 ID로 재요청할 수 있습니다. 쓰기는 SQLite `BEGIN IMMEDIATE` 트랜잭션과 기존 UNIQUE/CHECK 제약으로 보호합니다. 점수 계산과 `score_records`·랭킹은 이번 범위에서 제외했습니다. 게임 응답의 `scoreEarned`는 **미계산을 뜻하는 `null`**이며, 이후 점수 계산에 필요한 최초/재도전 번호·시도 기록·종료 시각은 보존됩니다.
+
+## 사용자 스토리 제작 및 게시 (6단계)
+
+로그인 후 `/create`에서 사건·질문·단서·6개 선택지·정답·해설·스토리별 단서 열람 정책을 작성합니다. 난이도를 고르면 기본 정책을 제안하며, 정책을 직접 수정한 뒤에는 난이도 변경만으로 덮어쓰지 않습니다. `현재 난이도 기본값 적용` 버튼으로 다시 적용할 수 있습니다. 미리보기는 작성 중인 데이터만 보여 주고 게임 기록을 만들지 않습니다. `/mypage`의 기본 메뉴인 내 스토리에서 임시저장, 게시, 비공개, 재게시, 삭제를 관리합니다. 기존 `/mypage/stories` 링크는 `/mypage`로 이동합니다. 공개 목록은 `/stories/community`이며 기존 검색·필터·정렬·페이지 이동과 게임 화면을 공유합니다.
+
+| API | 권한과 동작 |
+|---|---|
+| `POST /api/stories` | 로그인 사용자, COMMUNITY DRAFT 생성 |
+| `GET /api/users/me/stories` | 본인이 만든 스토리와 상태·수정 잠금 조회 |
+| `GET /api/stories/:id/edit` | 작성자 전용 전체 편집 데이터(정답·단서 본문 포함) |
+| `PUT /api/stories/:id` | 작성자 전체 수정; 플레이 이력이 있으면 409 `STORY_LOCKED` |
+| `PATCH /api/stories/:id/status` | 작성자 게시·비공개·재게시; 게시 시 전체 검증 |
+| `DELETE /api/stories/:id` | 미사용 DRAFT는 실제 삭제, 나머지는 DELETED 소프트 삭제 |
+| `GET /api/stories?type=COMMUNITY` / `GET /api/stories/:id` | 게시된 사용자 스토리 공개 조회; 정답·해설·단서 본문 제외 |
+
+게시 조건은 제목 1~80자, 사건 설명 20~3000자, 질문 1~300자, 단서 3~12개(제목 1~60자·본문 1~500자), 서로 다른 선택지 정확히 6개(각 1~300자), 정답 1개, 해설 1~2000자입니다. I/A/B는 각각 1~12 정수이며 `I < 단서 수`, `I+A+B <= 단서 수`를 만족해야 합니다. 임시저장은 제목만 필수이며 게시 조건은 게시 시 서버에서 확인합니다. 서버 관리 필드인 `authorId`, `type`, `status`를 요청 본문으로 지정하면 거절합니다. 사용자 콘텐츠는 React에서 일반 텍스트로 렌더링하며 HTML 렌더링·외부 이미지 URL을 지원하지 않습니다.
+
+한 번이라도 플레이 세션이 생성되면 사건 내용·단서·선택지·정답·정책은 수정할 수 없습니다. 비공개 또는 소프트 삭제해도 기존 진행 세션과 결과는 유지되고 새 시작·재도전은 막힙니다. 작성자는 자신의 스토리를 플레이할 수 없으며 사용자 스토리에서는 공식 점수 기록을 만들지 않습니다. 스키마 변경과 새 의존성은 없습니다. 좋아요·랭킹은 후속 단계입니다.
+
+## 화면 이동 및 직접 검증 (2026-12-03)
+
+비로그인 상단바에는 회원가입 대신 로그인 링크만 두고, 회원가입 링크는 로그인 화면에 유지했습니다. 로그인 후 상단바에는 공식 스토리·사용자 스토리·사용자 정보·로그아웃을 표시합니다. 사용자 스토리 목록 화면의 `새 스토리 제작` 버튼은 유지했습니다. 사용자 정보에 들어갈 때마다 기본 메뉴는 내 스토리이며, 내 정보 탭에서 닉네임과 비밀번호를 변경할 수 있습니다. 기존 색상·글꼴·버튼 스타일을 재사용합니다.
+
+사용자 직접 기능 검증은 **23개 중 20개 완료**로 보고됐습니다. 다음 3개는 사용자 직접 검증 기준으로 **미검증**입니다: 로그인 후 상단바 스토리 제작 버튼 제거, UI 개선 이후 자동화 테스트 전체 통과, PC 및 모바일 반응형 UI. 이 중 자동화 테스트는 이번 문서 정리에서 별도로 다시 실행해 **45/45 통과**했습니다. 사용자 직접 검증 완료 항목 20개의 개별 명칭과 기기·브라우저 조건은 제공되지 않아 항목별 결과로 확장하지 않습니다. 추가 수동 검증은 진행하지 않습니다.
+
+## Windows Smart App Control 대응: 내장 SQLite
+
+2026-12-02에 서명되지 않은 `better-sqlite3` 네이티브 모듈이 Windows Smart App Control에 차단됐습니다. 현재 백엔드는 Node.js 내장 `node:sqlite`의 `DatabaseSync`를 사용합니다. 새 npm SQLite 패키지는 없고 `bcrypt`은 그대로 사용합니다. [호환 어댑터](backend/src/config/sqliteAdapter.js)는 기존 서비스의 `prepare/run/get/all`, `exec`, `pragma`, `close`, `transaction(callback).immediate()`만 제공합니다. 쓰기는 `BEGIN IMMEDIATE`·`COMMIT`·실패 시 `ROLLBACK`으로 처리하며 비동기/중첩 트랜잭션은 거절합니다. `allowExtension:false`로 확장 로딩을 허용하지 않습니다. 인증의 중복 입력 처리는 `node:sqlite`의 확장 오류 코드 2067(UNIQUE)만 HTTP 409로 변환합니다.
+
+기존 DB의 WAL까지 포함하는 SQLite 백업을 `backend/database/phase-node-sqlite-backup-20261202.db`에 만들었습니다. 백업과 실제 DB는 `.gitignore`의 `*.db`, `*.db-wal`, `*.db-shm` 규칙으로 Git에서 제외됩니다. 원본·백업·검증 복사본의 9개 테이블, 행 개수, 사용자 ID·비밀번호 해시 비교값이 일치했고 `integrity_check=ok`, 외래키 위반 0건이었습니다. 기존 `schema.sql`은 변경하지 않았습니다. 상세 결과는 [docs/TEST.md](docs/TEST.md)에 있습니다.
+
+Windows PowerShell에서는 위 Node 24 직접 경로를 PATH에 둔 다음 저장소 루트에서 `& "$node24\npm.cmd" install --offline --no-audit --no-fund`, `& "$node24\npm.cmd" run db:init`, `& "$node24\npm.cmd" run db:seed`, `& "$node24\npm.cmd" test`, `& "$node24\npm.cmd" run build`, `& "$node24\npm.cmd" run dev`를 순서대로 실행할 수 있습니다. 실제 `npm install`에는 네트워크가 필요할 수 있으므로 오프라인 옵션은 로컬 캐시가 있을 때만 사용하세요. 기존 DB에 `db:init`/`db:seed`를 다시 실행해도 테이블 또는 공식 스토리를 초기화하지 않습니다. 개발 서버는 `http://localhost:3000/api/health`와 Vite 프록시 `http://localhost:5173/api/health`로 확인합니다.
+
+JCloud 배포 환경에도 Node.js `>=24.22.3 <25`가 필요합니다. 해당 버전 제공 여부는 배포 전에 확인해야 합니다. Node 24.22.3의 내장 SQLite는 SQLite 3.54.1이며 Node 문서상 안정성 단계는 **1.2 Release candidate**입니다. Node 버전 변경 시 DB 호환 테스트를 다시 실행하세요. [Node.js SQLite 문서](https://nodejs.org/download/release/v24.22.3/docs/api/sqlite.html).

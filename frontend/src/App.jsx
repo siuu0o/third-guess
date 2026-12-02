@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, Route, Routes, useNavigate } from 'react-router-dom';
+import { Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import { getHealth } from './api/client.js';
 import { useAuth } from './context/AuthContext.jsx';
 import ProtectedRoute from './components/common/ProtectedRoute.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
-import ProfilePage from './pages/ProfilePage.jsx';
+import MyPagePage from './pages/MyPagePage.jsx';
 import OfficialStoriesPage from './pages/OfficialStoriesPage.jsx';
 import StoryDetailPage from './pages/StoryDetailPage.jsx';
 import GamePage from './pages/GamePage.jsx';
 import GameResultPage from './pages/GameResultPage.jsx';
+import StoryEditorPage from './pages/StoryEditorPage.jsx';
 
 function Header() {
   const { user, loading, logout } = useAuth();
@@ -34,12 +35,12 @@ function Header() {
       <Link to="/" className="brand">THE THIRD GUESS</Link>
       <nav aria-label="주 메뉴" className="header-links">
         <Link to="/stories/official">공식 스토리</Link>
+        <Link to="/stories/community">사용자 스토리</Link>
         {!loading && (user ? <>
-          <Link to="/mypage">{user.nickname} 님</Link>
+          <Link to="/mypage">사용자 정보</Link>
           <button className="text-button" type="button" onClick={signOut} disabled={pending}>로그아웃</button>
         </> : <>
           <Link to="/login">로그인</Link>
-          <Link to="/register">회원가입</Link>
         </>)}
       </nav>
     </div>
@@ -81,10 +82,15 @@ export default function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/stories/official" element={<OfficialStoriesPage />} />
+      <Route path="/stories/community" element={<OfficialStoriesPage type="COMMUNITY" />} />
+      <Route path="/create" element={<ProtectedRoute><StoryEditorPage /></ProtectedRoute>} />
+      <Route path="/stories/:id/edit" element={<ProtectedRoute><StoryEditorPage /></ProtectedRoute>} />
+      <Route path="/mypage/stories" element={<Navigate to="/mypage" replace />} />
       <Route path="/stories/:id" element={<StoryDetailPage />} />
       <Route path="/play/:sessionId" element={<ProtectedRoute><GamePage /></ProtectedRoute>} />
       <Route path="/result/:sessionId" element={<ProtectedRoute><GameResultPage /></ProtectedRoute>} />
-      <Route path="/mypage" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
+      <Route path="/mypage" element={<ProtectedRoute><MyPagePage section="stories" /></ProtectedRoute>} />
+      <Route path="/mypage/profile" element={<ProtectedRoute><MyPagePage section="profile" /></ProtectedRoute>} />
       <Route path="*" element={<main className="container"><h1>페이지를 찾을 수 없습니다.</h1><Link to="/">홈으로 돌아가기</Link></main>} />
     </Routes>
   </>;

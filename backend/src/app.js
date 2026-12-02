@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { createAuthRouter } from './routes/auth.js';
 import { createStoriesRouter } from './routes/stories.js';
 import { createGamesRouter } from './routes/games.js';
+import { authenticate } from './middleware/authenticate.js';
+import { listMyStories } from './services/communityStoryService.js';
 import { requireOrigin } from './middleware/origin.js';
 import { HttpError } from './utils/httpError.js';
 
@@ -43,6 +45,7 @@ export function createApp(db, options = {}) {
 
   app.use('/api/auth', createAuthRouter(db, { secret, expiresIn, maxAge, nodeEnv }));
   app.use('/api/stories', createStoriesRouter(db, { secret }));
+  app.get('/api/users/me/stories', authenticate(db, secret), (req, res) => res.json({ items: listMyStories(db, req.user.id) }));
   app.use('/api/games', createGamesRouter(db, secret));
 
   app.use('/api', (_req, res) => res.status(404).json({ code: 'NOT_FOUND', message: 'API 경로를 찾을 수 없습니다.' }));

@@ -2,6 +2,7 @@ import bcrypt from 'bcrypt';
 import { HttpError, badInput } from '../utils/httpError.js';
 
 const USERNAME = /^[a-z0-9_]{4,24}$/;
+const isUniqueConstraint = (error) => error?.code === 'ERR_SQLITE_ERROR' && error.errcode === 2067;
 
 export function validateUsername(username) {
   if (typeof username !== 'string' || !USERNAME.test(username)) throw badInput();
@@ -38,7 +39,7 @@ export async function register(db, body) {
     const info = db.prepare('INSERT INTO users (username,nickname,password_hash,created_at,updated_at) VALUES (?,?,?,?,?)').run(username, nickname, hash, now, now);
     return publicUser(db.prepare('SELECT id,username,nickname,created_at FROM users WHERE id=?').get(info.lastInsertRowid));
   } catch (error) {
-    if (error.code === 'SQLITE_CONSTRAINT_UNIQUE') {
+    if (isUniqueConstraint(error)) {
       const name = db.prepare('SELECT username,nickname FROM users WHERE username=? OR nickname=?').all(username, nickname);
       throw name.some((row) => row.username === username)
         ? new HttpError(409, 'DUPLICATE_USER', '이미 사용 중인 아이디입니다.')
@@ -62,7 +63,7 @@ export function updateNickname(db, id, body) {
   try {
     db.prepare('UPDATE users SET nickname=?,updated_at=? WHERE id=?').run(nickname, new Date().toISOString(), id);
   } catch (error) {
-    if (error.code === 'SQLITE_CONSTRAINT_UNIQUE') throw new HttpError(409, 'DUPLICATE_NICKNAME', '이미 사용 중인 닉네임입니다.');
+    if (isUniqueConstraint(error)) throw new HttpError(409, 'DUPLICATE_NICKNAME', '이미 사용 중인 닉네임입니다.');
     throw error;
   }
   return publicUser(db.prepare('SELECT id,username,nickname,created_at FROM users WHERE id=?').get(id));

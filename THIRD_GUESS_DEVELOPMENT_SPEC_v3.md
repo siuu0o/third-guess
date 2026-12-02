@@ -43,17 +43,17 @@
 | 구분 | 선택 |
 |---|---|
 | OS | Windows/macOS 로컬, JCloud Linux (실제 환경 확인) |
-| 런타임 | 지원 중인 Node.js LTS (22 이상 중 의존성 호환 버전), npm |
+| 런타임 | Node.js 24.22.3 이상 25 미만, npm 11.19.1 검증 |
 | 프론트 | React, Vite, JavaScript, React Router, Lucide React, CSS |
 | 백엔드 | Node.js, Express, JavaScript (ESM으로 통일) |
-| DB | SQLite, better-sqlite3 |
+| DB | SQLite, Node.js 내장 `node:sqlite` (`DatabaseSync`) |
 | 인증 | JWT, bcrypt, 동일 출처 HttpOnly 쿠키 |
 | 보안 | helmet, express-rate-limit, cookie-parser, dotenv |
 | 테스트 | Vitest, Supertest, 테스트 전용 SQLite DB |
 | 협업/도구 | Git, GitHub, VS Code, Postman, Chrome DevTools, DB Browser for SQLite |
 | 배포 | JCloud, Express 정적 서빙, Nginx 역방향 프록시, PM2 |
 
-호환 가능한 버전을 선택해 package-lock.json을 커밋하고 실제 Node/npm 버전을 README에 기록한다. 최신 버전이라는 이유만으로 기존 호환성을 깨지 않는다. 개발 시 Vite의 `/api` 프록시를 `http://localhost:3000`으로 설정한다. 운영 시 동일 출처 Express가 React 빌드 결과물을 제공한다. API는 항상 상대 경로 `/api`로 호출한다.
+호환 가능한 버전을 선택해 package-lock.json을 커밋하고 실제 Node/npm 버전을 README에 기록한다. 최신 버전이라는 이유만으로 기존 호환성을 깨지 않는다. 개발 시 Vite의 `/api` 프록시를 `http://localhost:3000`으로 설정한다. 운영 시 동일 출처 Express가 React 빌드 결과물을 제공한다. API는 항상 상대 경로 `/api`로 호출한다. Windows 11 Smart App Control이 서명되지 않은 `better_sqlite3.node`를 차단하여 2026-12-02에 `node:sqlite`로 전환했다. DB 스키마와 게임 규칙은 유지한다. JCloud 배포 환경에도 Node.js 24.22.3 이상 25 미만을 설치해야 하며, 제공 가능 여부는 배포 전에 확인한다. `node:sqlite`는 Node 24에서 Stability 1.2(Release candidate)이므로 Node 버전 변경 시 회귀 테스트를 다시 실행한다.
 
 ### 2.1 초기 설정 예시
 
@@ -67,7 +67,7 @@ cd ..
 mkdir backend
 cd backend
 npm init -y
-npm install express better-sqlite3 bcrypt jsonwebtoken dotenv helmet express-rate-limit cookie-parser
+npm install express bcrypt jsonwebtoken dotenv helmet express-rate-limit cookie-parser
 npm install -D vitest supertest nodemon
 ```
 
@@ -446,7 +446,7 @@ COMMIT
 오류 발생 시 ROLLBACK 및 적절한 오류 코드
 ```
 
-better-sqlite3의 동기 transaction().immediate()를 사용하고 트랜잭션 내부에서 await 하지 않는다. 게임 생성/재도전 시 attempt_no 계산, 진행 세션 확인, 공개 여부 확인을 같은 쓰기 트랜잭션에서 처리한다. 스토리 생성·수정, 게시 검증, 삭제도 관련 행을 원자적으로 처리한다. SQLite의 UNIQUE/CHECK/FK를 최종 방어선으로 사용한다.
+`node:sqlite`의 동기 `DatabaseSync`를 사용한다. 호환 어댑터의 `transaction(callback).immediate()`는 `BEGIN IMMEDIATE`·`COMMIT`·오류 시 `ROLLBACK`으로 구현하며 비동기 콜백과 중첩 트랜잭션을 거절한다. 트랜잭션 내부에서 await 하지 않는다. 게임 생성/재도전 시 attempt_no 계산, 진행 세션 확인, 공개 여부 확인을 같은 쓰기 트랜잭션에서 처리한다. 스토리 생성·수정, 게시 검증, 삭제도 관련 행을 원자적으로 처리한다. SQLite의 UNIQUE/CHECK/FK를 최종 방어선으로 사용한다.
 
 ### 8.1.1 단서 해금 트랜잭션
 
@@ -510,7 +510,7 @@ COMMIT
 | 경로 | 화면 및 핵심 구성 |
 |---|---|
 | / | 로고, 헤더, 슬로건, 시작 CTA, 게임 방법, 추천 공식 3~4개, 인기 사용자 3개 |
-| /login | 아이디/비밀번호, 오류 표시, 회원가입 링크, 로그인 후 원래 경로 복귀 |
+| /login | 아이디/비밀번호, 오류 표시, 회원가입 링크, 일반 로그인 후 공식 스토리로 이동, 보호 페이지에서 진입한 경우 원래 경로 복귀 |
 | /register | 아이디/닉네임/비밀번호/확인, 입력 유효성 및 중복 안내 |
 | /stories/official | 공식 스토리 카드, 검색/카테고리/난이도/정렬/페이지네이션 |
 | /stories/community | 동일 목록 컴포넌트 + 제작 CTA, 작성자/좋아요/클리어율 |
@@ -520,11 +520,14 @@ COMMIT
 | /create | 제작 폼(단서 제목·본문 가변 목록 및 열람 정책 설정), 임시 저장, 미리보기, 즉시 게시 |
 | /stories/:id/edit | 기존 데이터 로딩, 수정/게시/비공개, 잠금 안내 |
 | /ranking | 순위/닉네임/공식 첫 도전 점수/해결 건수, 내 순위 |
-| /mypage | 프로필, 점수/해결/클리어율, 기록·내 스토리 링크, 정보 수정 |
-| /mypage/stories | 작성한 스토리 목록, 상태, 좋아요, 수정/숨김/재공개/삭제 |
+| /mypage | 현재 구현: 기본 '내 스토리' 탭에서 작성 목록·상태·수정/숨김/재공개/삭제; 기록·점수 요약은 후속 단계 |
+| /mypage/profile | 현재 구현: '내 정보' 탭에서 계정 정보 조회·닉네임/비밀번호 변경 |
+| /mypage/stories | 기존 링크 호환 경로: /mypage로 이동 |
 | /mypage/history | 진행 중/성공/실패, 시도 횟수, 날짜, 이어하기/결과 |
 
 존재하지 않는 경로는 404 화면. 보호 페이지에서 인증이 만료되면 로그인 화면으로 이동하고 복귀 경로를 보존한다(내부 경로만 허용).
+
+2026-12-03 화면 이동 적용: 비로그인 상단바의 회원가입 버튼은 제거하고 로그인 화면의 회원가입 링크는 유지한다. 로그인 후 상단바는 공식 스토리·사용자 스토리·사용자 정보·로그아웃으로 구성하며 스토리 제작 버튼은 사용자 스토리 목록 안에 둔다. 사용자 정보에 새로 진입하면 내 스토리가 기본 탭이고, 내 정보 탭은 별도 경로로 연결한다. 기존 디자인 토큰과 계정·스토리 관리 기능을 재사용한다.
 
 ### 9.3 와이어프레임
 
@@ -693,6 +696,8 @@ Vitest + Supertest로 실제 Express 앱과 임시 SQLite DB를 연결하여 테
 | 10 | 문서화 | README/ERD/API/테스트/배포/AI 활용 기록 완성 |
 
 MVP를 먼저 구현하되 완성도 기능도 가능한 범위에서 완료한다. 시간 부족 시 미완료 목록을 명확히 남긴다. 자동 테스트와 빌드가 실제로 성공하고 주요 화면이 API에 연결되기 전에는 완료로 표시하지 않는다.
+
+**2026-12-03 구현 현황:** 1~6단계의 개발 환경, 인증, 공식 스토리 8개, 게임·선택형 단서, 사용자 스토리 CRUD·즉시 게시와 관련 API가 구현됐다. 2026-12-02 Windows Smart App Control이 서명되지 않은 `better_sqlite3.node`를 차단하여 SQLite 연결을 Node.js 24.22.3의 `node:sqlite` 호환 어댑터로 교체했다. 기존 9개 테이블 스키마와 사용자·스토리·게임 기록은 보존했고 bcrypt 인증은 유지했다. UI 이동 개선 후 2026-12-03 Node.js 24.22.3/npm 11.19.1에서 `npm test` 45/45 및 `npm run build`가 통과했다. 사용자가 보고한 직접 UI 검증은 23개 중 20개 완료이며, 로그인 후 상단바의 제작 버튼 제거·UI 개선 이후 자동화 테스트 전체 통과·PC/모바일 반응형 UI의 3개는 **사용자 직접 검증 미실시**로 남긴다. 자동화 테스트 항목은 별도 실행으로 통과했으며 직접 검증 수에 더하지 않는다. 다음 구현 범위는 7단계의 점수·랭킹·좋아요·기록 및 남은 화면 작업으로, JCloud 배포는 아직 완료되지 않았다. 상세 검증은 `docs/TEST.md`를 따른다.
 
 ### 12.1 일정 참고
 
