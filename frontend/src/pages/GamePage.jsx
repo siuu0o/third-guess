@@ -77,7 +77,7 @@ export default function GamePage() {
   const { game } = state;
   return <main className="container game-page">
     <Link to={`/stories/${game.story.id}`}>← 사건 정보</Link>
-    <div className="game-heading"><div><span className="eyebrow">CASE {game.story.id} · 시도 {game.attemptNo}</span><h1>{game.story.title}</h1></div><div className="game-counters"><strong>남은 정답 제출 {game.remainingAttempts}회</strong><strong>단서 열람권 {game.remainingClueUnlocks}개</strong></div></div>
+    <div className="game-heading"><div><span className="eyebrow">CASE {game.story.id} · 시도 {game.attemptNo}</span><h1>{game.story.title}</h1><p className="score-hint">{game.scoreEligible ? '공식 첫 도전입니다. 이번 결과가 랭킹 점수에 반영됩니다.' : game.story.type === 'OFFICIAL' ? '재도전은 랭킹 점수에 반영되지 않습니다.' : '사용자 스토리는 랭킹 점수가 없습니다.'}</p></div><div className="game-counters"><strong>남은 정답 제출 {game.remainingAttempts}회</strong><strong>단서 열람권 {game.remainingClueUnlocks}개</strong></div></div>
     {game.status !== 'IN_PROGRESS' && <div className="state-panel"><p>이 게임은 종료되었습니다.</p><Link to={`/result/${game.id}`}>결과 보기</Link></div>}
     <div className="game-layout">
       <div>

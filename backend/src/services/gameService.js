@@ -1,4 +1,5 @@
 import { HttpError, badInput } from '../utils/httpError.js';
+import { calculateScore, isScoreEligible, recordScore } from './recordService.js';
 
 const fail = (status, code, message) => { throw new HttpError(status, code, message); };
 const positiveId = (value) => {
@@ -44,6 +45,7 @@ export function getGame(db, id, userId) {
       choices,
     },
     status: row.status, attemptNo: row.attempt_no, attemptsUsed: row.attempts_used,
+    scoreEligible: isScoreEligible(row.type, row.attempt_no),
     remainingAttempts: row.status === 'IN_PROGRESS' ? 3 - row.attempts_used : 0,
     cluePolicy: policy(row), totalClues: clues.length, clueLimit,
     remainingClueUnlocks: row.status === 'IN_PROGRESS' ? Math.max(0, clueLimit - unlocked) : 0,
@@ -128,18 +130,22 @@ export function submitAnswer(db, rawId, body, userId) {
     const before = limitFor(row, total, row.attempts_used);
     const after = limitFor(row, total, attempts);
     const remaining = status === 'IN_PROGRESS' ? Math.max(0, after - unlockedCount(db, row.id)) : 0;
+    // 공식 첫 도전만 점수 대상(진행 중 0, 종료 시 확정). 재도전·사용자 스토리는 null
+    const eligible = isScoreEligible(row.type, row.attempt_no);
+    const score = eligible ? calculateScore(status, attempts, row.difficulty) : null;
     const response = {
       isCorrect: correct, status, attemptsUsed: attempts,
       remainingAttempts: status === 'IN_PROGRESS' ? 3 - attempts : 0,
       clueLimit: after, remainingClueUnlocks: remaining,
       additionalClueUnlocks: status === 'IN_PROGRESS' && !correct ? after - before : 0,
-      scoreEarned: null,
+      scoreEarned: score,
     };
     const now = new Date().toISOString();
     db.prepare('UPDATE game_sessions SET attempts_used=?,status=?,finished_at=? WHERE id=?')
       .run(attempts, status, status === 'IN_PROGRESS' ? null : now, row.id);
     db.prepare('INSERT INTO answer_attempts (session_id,choice_id,attempt_number,is_correct,request_id,response_json,submitted_at) VALUES (?,?,?,?,?,?,?)')
       .run(row.id, choiceId, attempts, Number(correct), body.requestId, JSON.stringify(response), now);
+    if (eligible && status !== 'IN_PROGRESS') recordScore(db, { userId, storyId: row.story_id, sessionId: row.id, score, at: now });
     return response;
   }).immediate();
 }
@@ -151,11 +157,13 @@ export function getResult(db, rawId, userId) {
   const clues = db.prepare('SELECT id,title,content FROM clues WHERE story_id=? ORDER BY display_order').all(row.story_id);
   const attempts = db.prepare(`SELECT aa.attempt_number,aa.choice_id,aa.is_correct,aa.submitted_at,c.content
     FROM answer_attempts aa JOIN choices c ON c.id=aa.choice_id WHERE aa.session_id=? ORDER BY aa.attempt_number`).all(row.id);
+  const eligible = isScoreEligible(row.type, row.attempt_no);
+  const record = eligible ? db.prepare('SELECT score FROM score_records WHERE session_id=?').get(row.id) : null;
   return {
-    sessionId: row.id, storyId: row.story_id, title: row.title, status: row.status,
+    sessionId: row.id, storyId: row.story_id, title: row.title, type: row.type, difficulty: row.difficulty, status: row.status,
     attemptsUsed: row.attempts_used, attemptNo: row.attempt_no,
     correctChoiceId: correct.id, correctChoiceContent: correct.content, explanation: row.explanation,
-    scoreEarned: null, scoreEligible: row.type === 'OFFICIAL' && row.attempt_no === 1,
+    scoreEarned: record ? record.score : null, scoreEligible: eligible,
     startedAt: row.started_at, finishedAt: row.finished_at,
     durationSeconds: Math.max(0, Math.floor((Date.parse(row.finished_at) - Date.parse(row.started_at)) / 1000)),
     usedClueCount: unlockedCount(db, row.id), clues,

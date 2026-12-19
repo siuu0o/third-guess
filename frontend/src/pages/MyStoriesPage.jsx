@@ -34,6 +34,7 @@ export default function MyStoriesPage() {
     <div className="my-story-list">{items.map((story) => <article className="story-card" key={story.id}>
       <div className="story-card-top"><span className="story-type">USER STORY · {statusLabels[story.status]}</span><span className={`difficulty difficulty-${story.difficulty.toLowerCase()}`}>{difficultyLabels[story.difficulty]}</span></div>
       <h2>{story.title}</h2><p>{categoryLabels[story.category]} {story.locked && '· 플레이 이력으로 수정 잠금'}</p>
+      <div className="story-meta"><span>플레이 {story.playCount}</span><span>좋아요 {story.likeCount}</span></div>
       <div className="my-story-actions"><Link to={`/stories/${story.id}/edit`}>{story.locked ? '관리' : '편집'}</Link>
         {story.status === 'PUBLISHED' && <Link to={`/stories/${story.id}`}>공개 페이지</Link>}
         {story.status === 'PUBLISHED' && <button disabled={pendingId !== null} type="button" onClick={() => action(story, 'PRIVATE')}>비공개</button>}

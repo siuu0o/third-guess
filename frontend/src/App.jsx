@@ -12,6 +12,7 @@ import StoryDetailPage from './pages/StoryDetailPage.jsx';
 import GamePage from './pages/GamePage.jsx';
 import GameResultPage from './pages/GameResultPage.jsx';
 import StoryEditorPage from './pages/StoryEditorPage.jsx';
+import RankingPage from './pages/RankingPage.jsx';
 
 function Header() {
   const { user, loading, logout } = useAuth();
@@ -36,6 +37,7 @@ function Header() {
       <nav aria-label="주 메뉴" className="header-links">
         <Link to="/stories/official">공식 스토리</Link>
         <Link to="/stories/community">사용자 스토리</Link>
+        <Link to="/ranking">랭킹</Link>
         {!loading && (user ? <>
           <Link to="/mypage">사용자 정보</Link>
           <button className="text-button" type="button" onClick={signOut} disabled={pending}>로그아웃</button>
@@ -63,7 +65,7 @@ function Home() {
     <span className="eyebrow">CASE FILES · THE THIRD GUESS</span>
     <h1>세 번의 기회, 하나의 진실.</h1>
     <p>사건의 이면을 밝혀내세요. 여덟 개의 공식 사건 파일을 살펴볼 수 있습니다.</p>
-    <div className="hero-actions"><Link className="button-link" to="/stories/official">공식 사건 보기</Link>{!user && <Link className="button-link secondary-link" to="/register">수사관 등록</Link>}</div>
+    <div className="hero-actions"><Link className="button-link" to="/stories/official">공식 사건 보기</Link><Link className="button-link secondary-link" to="/ranking">랭킹 보기</Link>{!user && <Link className="button-link secondary-link" to="/register">수사관 등록</Link>}</div>
     <section className="status-card" aria-live="polite">
       <h2>개발 서버 연결 상태</h2>
       {health.state === 'loading' && <p>API와 데이터베이스 연결 확인 중…</p>}
@@ -91,6 +93,8 @@ export default function App() {
       <Route path="/result/:sessionId" element={<ProtectedRoute><GameResultPage /></ProtectedRoute>} />
       <Route path="/mypage" element={<ProtectedRoute><MyPagePage section="stories" /></ProtectedRoute>} />
       <Route path="/mypage/profile" element={<ProtectedRoute><MyPagePage section="profile" /></ProtectedRoute>} />
+      <Route path="/mypage/history" element={<ProtectedRoute><MyPagePage section="history" /></ProtectedRoute>} />
+      <Route path="/ranking" element={<RankingPage />} />
       <Route path="*" element={<main className="container"><h1>페이지를 찾을 수 없습니다.</h1><Link to="/">홈으로 돌아가기</Link></main>} />
     </Routes>
   </>;
