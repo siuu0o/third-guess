@@ -26,10 +26,17 @@ export function createApp(db, options = {}) {
   if (nodeEnv === 'production' && (secret.length < 32 || secret === 'replace-with-random-secret' || secret === 'development-only-replace-before-deployment')) {
     throw new Error('A strong JWT_SECRET is required in production');
   }
+  // USE_HTTPS=0 lets an HTTP-only deployment (e.g. http://<ip>:<port>) keep login cookies and load its assets.
+  const envHttps = process.env.USE_HTTPS;
+  if (envHttps !== undefined && envHttps !== '' && envHttps !== '0' && envHttps !== '1') throw new Error('USE_HTTPS must be 0 or 1');
+  const useHttps = options.useHttps ?? (envHttps === '1' || envHttps === '0' ? envHttps === '1' : nodeEnv === 'production');
   const app = express();
   app.disable('x-powered-by');
   if (process.env.TRUST_PROXY === '1') app.set('trust proxy', 1);
-  app.use(helmet());
+  app.use(helmet(useHttps ? {} : {
+    contentSecurityPolicy: { directives: { upgradeInsecureRequests: null } },
+    strictTransportSecurity: false,
+  }));
   app.use(express.json({ limit: '64kb' }));
   app.use(cookieParser());
   app.use('/api', requireOrigin(appOrigin));
@@ -43,7 +50,7 @@ export function createApp(db, options = {}) {
     }
   });
 
-  app.use('/api/auth', createAuthRouter(db, { secret, expiresIn, maxAge, nodeEnv }));
+  app.use('/api/auth', createAuthRouter(db, { secret, expiresIn, maxAge, useHttps }));
   app.use('/api/stories', createStoriesRouter(db, { secret }));
   app.get('/api/users/me/stories', authenticate(db, secret), (req, res) => res.json({ items: listMyStories(db, req.user.id) }));
   app.use('/api/games', createGamesRouter(db, secret));

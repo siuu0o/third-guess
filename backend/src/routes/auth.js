@@ -6,11 +6,11 @@ import { register, login, publicUser, updateNickname, changePassword } from '../
 
 const asyncRoute = (handler) => (req, res, next) => Promise.resolve(handler(req, res)).catch(next);
 
-export function createAuthRouter(db, { secret, expiresIn, maxAge, nodeEnv }) {
+export function createAuthRouter(db, { secret, expiresIn, maxAge, useHttps }) {
   const router = Router();
   const requireUser = authenticate(db, secret);
-  const cookieOptions = { httpOnly: true, sameSite: 'lax', secure: nodeEnv === 'production', path: '/', maxAge };
-  const clearCookie = (res) => res.clearCookie(COOKIE_NAME, { httpOnly: true, sameSite: 'lax', secure: nodeEnv === 'production', path: '/' });
+  const cookieOptions = { httpOnly: true, sameSite: 'lax', secure: useHttps, path: '/', maxAge };
+  const clearCookie = (res) => res.clearCookie(COOKIE_NAME, { httpOnly: true, sameSite: 'lax', secure: useHttps, path: '/' });
   const authLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: 'draft-7', legacyHeaders: false,
     handler: (_req, res) => res.status(429).json({ code: 'RATE_LIMITED', message: '잠시 후 다시 시도해 주세요.' }) });
 

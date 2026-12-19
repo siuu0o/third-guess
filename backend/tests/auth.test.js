@@ -112,5 +112,16 @@ describe('authentication', () => {
     await post('/api/auth/register', profile).expect(201);
     const response = await post('/api/auth/login', { username: profile.username, password: profile.password }).expect(200);
     expect(response.headers['set-cookie'][0]).toMatch(/Secure/);
+    expect(response.headers['content-security-policy']).toMatch(/upgrade-insecure-requests/);
+  });
+
+  it('omits Secure and HTTPS upgrades for an HTTP-only production deployment', async () => {
+    app = createApp(db, { jwtSecret: secret, appOrigin: origin, nodeEnv: 'production', useHttps: false });
+    await post('/api/auth/register', profile).expect(201);
+    const response = await post('/api/auth/login', { username: profile.username, password: profile.password }).expect(200);
+    expect(response.headers['set-cookie'][0]).not.toMatch(/Secure/);
+    expect(response.headers['content-security-policy']).not.toMatch(/upgrade-insecure-requests/);
+    expect(response.headers['strict-transport-security']).toBeUndefined();
+    await request(app).get('/api/auth/me').set('Cookie', response.headers['set-cookie'][0]).expect(200);
   });
 });

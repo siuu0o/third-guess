@@ -102,7 +102,7 @@ $env:Path = "$node24;$env:Path"
 
 ## 환경변수 및 데이터베이스
 
-설정 예시는 [`backend/.env.example`](backend/.env.example)에 있습니다. 필요할 때 `backend/.env`로 복사하고 실제 비밀키를 설정하세요. `PORT`는 서버 포트, `NODE_ENV`는 실행 환경, `DATABASE_PATH`는 백엔드 디렉터리 기준 DB 경로(절대 경로도 가능), `JWT_SECRET`는 JWT 서명 키, `JWT_EXPIRES_IN`은 토큰 및 쿠키 만료 시간(예: `1h`), `APP_ORIGIN`은 브라우저의 정확한 출처, `TRUST_PROXY=1`은 신뢰할 수 있는 역방향 프록시 1단 구성을 뜻합니다. 상태 변경 요청은 `Origin`이 `APP_ORIGIN`과 일치해야 합니다. 개발 모드는 `.env` 없이도 실행되지만 운영 모드는 최소 32자의 무작위 `JWT_SECRET`가 없으면 시작하지 않습니다. 실제 `.env`, 비밀키, SQLite 파일은 Git에서 제외됩니다.
+설정 예시는 [`backend/.env.example`](backend/.env.example)에 있습니다. 필요할 때 `backend/.env`로 복사하고 실제 비밀키를 설정하세요. `PORT`는 서버 포트, `NODE_ENV`는 실행 환경, `DATABASE_PATH`는 백엔드 디렉터리 기준 DB 경로(절대 경로도 가능), `JWT_SECRET`는 JWT 서명 키, `JWT_EXPIRES_IN`은 토큰 및 쿠키 만료 시간(예: `1h`), `APP_ORIGIN`은 브라우저의 정확한 출처, `TRUST_PROXY=1`은 신뢰할 수 있는 역방향 프록시 1단 구성을 뜻합니다. `USE_HTTPS`는 `1`이면 쿠키 Secure 속성과 HTTPS 업그레이드(CSP `upgrade-insecure-requests`, HSTS)를 적용하고 `0`이면 적용하지 않습니다. 비워 두면 운영 모드에서만 `1`입니다. HTTPS 없이 `http://IP:포트`로 접속하는 배포는 반드시 `USE_HTTPS=0`이어야 로그인 쿠키와 정적 파일이 정상 동작합니다. 상태 변경 요청은 `Origin`이 `APP_ORIGIN`과 일치해야 합니다. 개발 모드는 `.env` 없이도 실행되지만 운영 모드는 최소 32자의 무작위 `JWT_SECRET`가 없으면 시작하지 않습니다. 실제 `.env`, 비밀키, SQLite 파일은 Git에서 제외됩니다.
 
 `npm run db:init`은 스키마를 재실행해도 기존 데이터를 지우지 않습니다. `npm run dev`와 `npm start`도 시작 시 스키마를 초기화합니다. `npm run db:seed`는 백엔드 전용 콘텐츠 파일의 공식 스토리 8개를 트랜잭션으로 삽입하고, 재실행하면 기존 공식 스토리를 건너뜁니다. 사용자·플레이 데이터는 지우지 않습니다.
 
@@ -111,7 +111,7 @@ npm test
 npm run build
 ```
 
-백엔드 테스트는 임시 메모리 SQLite를 사용합니다. 스키마는 [`backend/database/schema.sql`](backend/database/schema.sql)에 있습니다. 개발 기준은 [개발 명세서](THIRD_GUESS_DEVELOPMENT_SPEC_v3.md)입니다. JCloud 배포는 진행하지 않았습니다.
+백엔드 테스트는 임시 메모리 SQLite를 사용합니다. 스키마는 [`backend/database/schema.sql`](backend/database/schema.sql)에 있습니다. 개발 기준은 [개발 명세서](THIRD_GUESS_DEVELOPMENT_SPEC_v3.md)입니다. 배포 방법은 아래 [JCloud 배포 절차](#jcloud-배포-절차-ubuntu-인스턴스)를 참고하세요.
 
 초기 Node 24 호환성 검증에서는 당시 의존성 버전을 유지했습니다. 이후 Smart App Control 차단에 대응해 `better-sqlite3`만 제거하고 `node:sqlite`로 전환했으며 bcrypt와 다른 npm 의존성 버전은 유지했습니다. 현재 설치 버전과 시점별 테스트 결과는 [`docs/TEST.md`](docs/TEST.md)에 구분해 기록했습니다.
 
@@ -124,9 +124,9 @@ npm run build
 | `/mypage` | 로그인 필요, 기본 메뉴인 내 스토리에서 작성 목록·상태·관리 기능 표시 |
 | `/mypage/profile` | 내 정보 메뉴, 계정 정보·닉네임·비밀번호 변경 |
 
-API는 `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET/PATCH /api/auth/me`, `PATCH /api/auth/password`입니다. JWT는 `third_guess_token` HttpOnly·SameSite=Lax 쿠키에 저장하고 운영 모드에서 Secure 속성을 적용합니다. 페이지 새로고침 시 `/api/auth/me`로 로그인 상태를 복원합니다. 비밀번호는 bcrypt 해시로만 저장합니다. 로그인·가입·비밀번호 변경에는 15분당 20회 요청 제한을 적용합니다.
+API는 `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET/PATCH /api/auth/me`, `PATCH /api/auth/password`입니다. JWT는 `third_guess_token` HttpOnly·SameSite=Lax 쿠키에 저장하고 `USE_HTTPS=1`(운영 모드 기본값)이면 Secure 속성을 적용합니다. 페이지 새로고침 시 `/api/auth/me`로 로그인 상태를 복원합니다. 비밀번호는 bcrypt 해시로만 저장합니다. 로그인·가입·비밀번호 변경에는 15분당 20회 요청 제한을 적용합니다.
 
-브라우저에서 `http://localhost:5173`을 사용하세요. 다른 주소로 접속하면 `APP_ORIGIN`을 그 주소로 설정해야 상태 변경 API가 허용됩니다. 운영 환경은 실제 HTTPS 주소로 설정하세요. 로그아웃과 비밀번호 변경은 브라우저 쿠키를 지우지만 이미 탈취된 JWT를 만료 전 즉시 폐기하는 기능은 이번 범위에 없습니다. 랭킹은 후속 단계입니다.
+브라우저에서 `http://localhost:5173`을 사용하세요. 다른 주소로 접속하면 `APP_ORIGIN`을 그 주소로 설정해야 상태 변경 API가 허용됩니다. 운영 환경은 실제 배포 주소(HTTPS가 없으면 `http://IP:포트`)로 설정하세요. 로그아웃과 비밀번호 변경은 브라우저 쿠키를 지우지만 이미 탈취된 JWT를 만료 전 즉시 폐기하는 기능은 이번 범위에 없습니다. 랭킹은 후속 단계입니다.
 
 ## 공식 스토리 (3단계)
 
@@ -193,5 +193,63 @@ API는 `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout
 기존 DB의 WAL까지 포함하는 SQLite 백업을 `backend/database/phase-node-sqlite-backup-20261202.db`에 만들었습니다. 백업과 실제 DB는 `.gitignore`의 `*.db`, `*.db-wal`, `*.db-shm` 규칙으로 Git에서 제외됩니다. 원본·백업·검증 복사본의 9개 테이블, 행 개수, 사용자 ID·비밀번호 해시 비교값이 일치했고 `integrity_check=ok`, 외래키 위반 0건이었습니다. 기존 `schema.sql`은 변경하지 않았습니다. 상세 결과는 [docs/TEST.md](docs/TEST.md)에 있습니다.
 
 Windows PowerShell에서는 위 Node 24 직접 경로를 PATH에 둔 다음 저장소 루트에서 `& "$node24\npm.cmd" install --offline --no-audit --no-fund`, `& "$node24\npm.cmd" run db:init`, `& "$node24\npm.cmd" run db:seed`, `& "$node24\npm.cmd" test`, `& "$node24\npm.cmd" run build`, `& "$node24\npm.cmd" run dev`를 순서대로 실행할 수 있습니다. 실제 `npm install`에는 네트워크가 필요할 수 있으므로 오프라인 옵션은 로컬 캐시가 있을 때만 사용하세요. 기존 DB에 `db:init`/`db:seed`를 다시 실행해도 테이블 또는 공식 스토리를 초기화하지 않습니다. 개발 서버는 `http://localhost:3000/api/health`와 Vite 프록시 `http://localhost:5173/api/health`로 확인합니다.
+
+## JCloud 배포 절차 (Ubuntu 인스턴스)
+
+Express가 빌드된 프론트엔드(`frontend/dist`)와 API를 같은 포트에서 함께 제공하므로 프로세스는 하나만 실행합니다. 아래 `<IP>`, `<PORT>`는 브라우저에서 접속하는 외부 주소와 포트입니다.
+
+```sh
+# 1. 빌드 도구와 Node.js 24 (bcrypt 네이티브 빌드에 build-essential, python3 필요)
+sudo apt-get update && sudo apt-get install -y git build-essential python3
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+source ~/.nvm/nvm.sh && nvm install 24 && node --version   # v24.22.3 이상
+
+# 2. 코드 받기, 설치, 테스트, 빌드
+git clone https://github.com/siuu0o/three-guess.git && cd three-guess
+npm ci && npm test && npm run build
+
+# 3. 운영 환경변수 (backend/.env, Git에 포함하지 않음)
+cat > backend/.env <<EOF
+PORT=3000
+NODE_ENV=production
+DATABASE_PATH=./database/game.db
+JWT_SECRET=$(openssl rand -hex 32)
+JWT_EXPIRES_IN=1h
+APP_ORIGIN=http://<IP>:<PORT>
+TRUST_PROXY=0
+USE_HTTPS=0
+EOF
+
+# 4. DB 초기화와 공식 스토리 등록 (재실행해도 기존 데이터 유지)
+npm run db:init && npm run db:seed
+
+# 5. 실행 확인
+npm start   # 다른 터미널에서: curl http://localhost:3000/api/health
+```
+
+서버를 계속 실행하려면 systemd 서비스로 등록합니다. `User`, `WorkingDirectory`, Node 경로(`which node`)는 인스턴스에 맞게 바꿉니다.
+
+```ini
+# /etc/systemd/system/third-guess.service
+[Unit]
+Description=THE THIRD GUESS
+After=network.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/three-guess/backend
+ExecStart=/home/ubuntu/.nvm/versions/node/v24.22.3/bin/node src/server.js
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+```
+
+```sh
+sudo systemctl daemon-reload && sudo systemctl enable --now third-guess
+sudo systemctl status third-guess
+```
+
+`APP_ORIGIN`이 브라우저 주소창의 출처(스킴·호스트·포트)와 다르면 로그인 등 상태 변경 요청이 403으로 거절됩니다. 코드 갱신은 `git pull && npm ci && npm run build && sudo systemctl restart third-guess` 순서로 합니다.
 
 JCloud 배포 환경에도 Node.js `>=24.22.3 <25`가 필요합니다. 해당 버전 제공 여부는 배포 전에 확인해야 합니다. Node 24.22.3의 내장 SQLite는 SQLite 3.54.1이며 Node 문서상 안정성 단계는 **1.2 Release candidate**입니다. Node 버전 변경 시 DB 호환 테스트를 다시 실행하세요. [Node.js SQLite 문서](https://nodejs.org/download/release/v24.22.3/docs/api/sqlite.html).
