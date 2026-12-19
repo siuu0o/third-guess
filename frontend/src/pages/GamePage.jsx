@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { gameApi } from '../api/gameApi.js';
+import { createRequestId } from '../utils/requestId.js';
 
 export default function GamePage() {
   const { sessionId } = useParams();
@@ -55,8 +56,8 @@ export default function GamePage() {
     setBusy(true);
     setError('');
     setNotice('');
-    if (!pendingAnswer.current || pendingAnswer.current.choiceId !== choiceId) pendingAnswer.current = { choiceId, requestId: crypto.randomUUID() };
     try {
+      if (!pendingAnswer.current || pendingAnswer.current.choiceId !== choiceId) pendingAnswer.current = { choiceId, requestId: createRequestId() };
       const response = await gameApi.answer(sessionId, choiceId, pendingAnswer.current.requestId);
       pendingAnswer.current = null;
       const game = await refresh();

@@ -211,3 +211,12 @@ $env:Path = "$node24;$env:Path"
 | 실제 HTTP 흐름 | 임시 DB 운영 서버 + 2개 계정으로 게임·좋아요·랭킹·기록 | 응답 값 일치, `/ranking`·`/mypage/history` HTML 200 | **19/19 PASS** |
 
 브라우저 화면(랭킹 표, 플레이 기록, 좋아요 버튼, 결과 화면 점수, 모바일 배치)은 이 날짜에 직접 클릭으로 확인하지 않았다. JCloud 배포도 아직 수행하지 않았다.
+
+### 2026-12-20 배포 후 발견: HTTP 배포에서 정답 제출 멈춤
+
+| 항목 | 준비 상태 → 수행 동작 | 예상 결과 | 실제 결과 |
+|---|---|---|---|
+| 배포 사이트 정답 제출 (수정 전) | `http://s.jedutools.io:20157`에서 선택지 고른 뒤 제출 | 판정 후 다음 단계 | **FAIL** — 버튼이 "처리 중…"에서 멈춤. 요청은 서버로 가지 않아 제출 기회는 줄지 않음 |
+| 원인 확인 | 헤드리스 Edge로 배포 주소와 localhost 비교 | — | 배포 주소는 `isSecureContext=false`, `crypto.randomUUID` 없음. localhost는 보안 컨텍스트로 취급되어 개발 중에는 드러나지 않음 |
+| 수정 | `frontend/src/utils/requestId.js`: `randomUUID`가 없으면 `crypto.getRandomValues`로 UUID v4 생성, 생성 코드를 `try` 안으로 이동 | — | 대체 경로 ID 10,000개 모두 서버 검증식 통과·중복 없음 |
+| 수정 후 비보안 환경 재현 | 임시 DB 운영 서버 + 가짜 호스트 `thirdguess.test`(비보안 출처)에서 실제 버튼 클릭 | 오답 안내, 제출 1회 기록 | PASS, JS 예외 없음 |
