@@ -126,6 +126,11 @@ button:disabled { cursor: wait; opacity: .65; }
 .community-intro { margin-bottom: 24px; }
 @media (max-width: 620px) { .editor-two, .editor-three, .my-story-list { grid-template-columns: 1fr; } .editor-section { padding: 18px; } }
 
+/* 렌더링 오류 안내 화면 */
+.error-page { max-width: 760px; padding-block: 64px; }
+.error-detail { max-height: 220px; overflow: auto; padding: 14px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--error); font-size: 12px; white-space: pre-wrap; }
+button.secondary-button { background: transparent; color: var(--primary); }
+
 /* 7단계: 점수·랭킹·좋아요·기록 */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .story-meta span { display: inline-flex; align-items: center; gap: 4px; }

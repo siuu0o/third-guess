@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import { getHealth } from './api/client.js';
 import { useAuth } from './context/AuthContext.jsx';
 import ProtectedRoute from './components/common/ProtectedRoute.jsx';
+import ErrorBoundary from './components/common/ErrorBoundary.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 import MyPagePage from './pages/MyPagePage.jsx';
@@ -77,8 +78,10 @@ function Home() {
 }
 
 export default function App() {
+  const location = useLocation();
   return <>
     <Header />
+    <ErrorBoundary resetKey={location.pathname}>
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<LoginPage />} />
@@ -97,5 +100,6 @@ export default function App() {
       <Route path="/ranking" element={<RankingPage />} />
       <Route path="*" element={<main className="container"><h1>페이지를 찾을 수 없습니다.</h1><Link to="/">홈으로 돌아가기</Link></main>} />
     </Routes>
+    </ErrorBoundary>
   </>;
 }
