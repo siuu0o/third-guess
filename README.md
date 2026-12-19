@@ -58,6 +58,10 @@
 
 [Development Specification v3](./THIRD_GUESS_DEVELOPMENT_SPEC_v3.md)
 
+## 보고서
+
+[Term Project 보고서 PDF](docs/report.pdf) · 원본은 [`docs/report/report.html`](docs/report/report.html)이며 `node docs/report/build-pdf.mjs --name 이름 --id 학번`으로 다시 만듭니다(Edge 또는 Chrome 필요).
+
 ## 개발 상태
 
 개발 환경, 회원 인증, 공식 스토리 8개 시드·공개 조회, 핵심 게임·선택형 단서 해금, 사용자 스토리 제작·임시저장·게시·비공개·삭제를 구현했습니다. Windows Smart App Control의 네이티브 모듈 차단에 대응해 SQLite 연결을 `node:sqlite`로 전환했고, 로그인·상단 메뉴·사용자 정보 화면의 이동 구조를 정리했습니다. 2026-12-03 회귀 테스트는 45/45 통과했고 프론트엔드 빌드도 성공했습니다. 사용자 직접 UI 검증은 23개 중 20개 완료이며 미검증 3개는 아래와 [테스트 기록](docs/TEST.md)에 구분했습니다. 2026-12-20에 7단계(공식 점수·랭킹·좋아요·플레이 기록·통계)를 구현했고 `npm test` 60/60, 빌드, 임시 DB HTTP 흐름 19/19를 확인했습니다. 7단계 화면의 브라우저 직접 확인과 JCloud 배포는 아직입니다.

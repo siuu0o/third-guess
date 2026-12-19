@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>THE THIRD GUESS — Term Project 보고서</title>
+<style>
+  @page { size: A4; margin: 17mm 16mm 18mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-size: 9.6pt; line-height: 1.62; color: #1d1d1f; margin: 0; word-break: keep-all; }
+  h1, h2, h3, h4 { line-height: 1.3; margin: 0; }
+  h2 { font-size: 17pt; font-weight: 700; margin: 0 0 3mm; padding-bottom: 2mm; border-bottom: 1.4pt solid #1d1d1f; }
+  h2 .no { color: #9a7b45; margin-right: 3mm; }
+  h3 { font-size: 11.6pt; margin: 6mm 0 2mm; }
+  h4 { font-size: 10pt; margin: 4mm 0 1.5mm; }
+  p { margin: 0 0 2.2mm; }
+  .lead { color: #555; margin-bottom: 4mm; }
+  section.chapter { break-before: page; }
+  table { width: 100%; border-collapse: collapse; margin: 1.5mm 0 3.5mm; font-size: 8.6pt; line-height: 1.5; }
+  th, td { border-bottom: 0.6pt solid #d4d4d8; padding: 1.4mm 1.8mm; text-align: left; vertical-align: top; }
+  th { background: #f2f0ec; font-weight: 700; border-bottom: 0.9pt solid #9c9c9c; }
+  tr { break-inside: avoid; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  td.nowrap, th.nowrap { white-space: nowrap; }
+  code { font-family: Consolas, "D2Coding", monospace; font-size: 8.3pt; background: #f3f3f4; padding: 0 1mm; border-radius: 1mm; }
+  pre { font-family: Consolas, "D2Coding", monospace; font-size: 8pt; line-height: 1.5; background: #f6f6f7; border: 0.6pt solid #e1e1e4; border-radius: 1.5mm; padding: 2.5mm 3mm; margin: 1.5mm 0 3.5mm; white-space: pre-wrap; break-inside: avoid; }
+  ul, ol { margin: 0 0 2.5mm; padding-left: 5.5mm; }
+  li { margin-bottom: 0.8mm; }
+  .box { background: #f6f4ef; border-left: 1.2mm solid #9a7b45; padding: 2.5mm 3.5mm; margin: 2mm 0 4mm; break-inside: avoid; }
+  .box p:last-child { margin-bottom: 0; }
+  .pass { color: #17733a; font-weight: 700; }
+  .fail { color: #b3261e; font-weight: 700; }
+  .muted { color: #666; }
+  .small { font-size: 8.3pt; }
+  figure { margin: 2mm 0 4.5mm; break-inside: avoid; }
+  figure img { width: 100%; display: block; border: 0.6pt solid #c8c8cc; border-radius: 1mm; }
+  figcaption { font-size: 8.2pt; color: #444; margin-top: 1.4mm; line-height: 1.5; }
+  figcaption b { color: #1d1d1f; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; align-items: start; break-inside: avoid; margin: 2mm 0 2mm; }
+  .pair figure { margin: 0; }
+  .crop img { object-fit: cover; object-position: top; }
+  .mobile { display: grid; grid-template-columns: 52mm 52mm; gap: 8mm; justify-content: center; break-inside: avoid; }
+  .mobile img { height: 120mm; object-fit: cover; object-position: top; }
+  .diagram { width: 100%; display: block; margin: 1mm 0 1mm; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+  .tag { display: inline-block; font-size: 7.6pt; padding: 0 1.6mm; border-radius: 1mm; background: #ece7dc; color: #6b5427; font-weight: 700; }
+
+  /* 표지 */
+  .cover { height: 258mm; display: flex; flex-direction: column; }
+  .cover .course { color: #666; font-size: 10pt; letter-spacing: 0.3mm; }
+  .cover .title { margin-top: 52mm; font-size: 34pt; font-weight: 800; letter-spacing: 0.8mm; }
+  .cover .slogan { font-size: 13pt; color: #9a7b45; margin-top: 3mm; }
+  .cover .desc { font-size: 11pt; margin-top: 9mm; color: #333; max-width: 140mm; line-height: 1.7; }
+  .cover table { margin-top: auto; font-size: 10pt; width: 120mm; }
+  .cover td { padding: 2.2mm 2mm; border-bottom: 0.6pt solid #c9c9c9; }
+  .cover td:first-child { width: 34mm; color: #666; }
+  .blank { display: inline-block; min-width: 60mm; border-bottom: 0.6pt solid #888; height: 4.5mm; }
+  .toc { margin-top: 10mm; font-size: 10pt; }
+  .toc li { margin-bottom: 1.2mm; }
+</style>
+</head>
+<body>
+
+<!-- ============ 표지 ============ -->
+<div class="cover">
+  <div class="course">2026학년도 2학기 · 웹서비스설계 한국어 분반 · Term Project 보고서</div>
+  <div class="title">THE THIRD GUESS</div>
+  <div class="slogan">세 번의 기회, 하나의 진실</div>
+  <div class="desc">회원이 사건 설명을 읽고 직접 고른 단서만 열어 보며 최대 세 번 안에 정답을 맞히는 수평적 사고 추리 게임 웹서비스입니다. 회원은 직접 사건을 만들어 관리자 승인 없이 바로 공개할 수 있습니다.</div>
+  <ol class="toc">
+    <li>서비스 소개와 범위</li>
+    <li>설계 — ERD, 상태전이도, 주요 API</li>
+    <li>구현과 설계 결정</li>
+    <li>검증 결과와 배포</li>
+    <li>기여와 자료 활용</li>
+  </ol>
+  <table>
+    <tr><td>이름</td><td>{{NAME}}</td></tr>
+    <tr><td>학번</td><td>{{STUDENT_ID}}</td></tr>
+    <tr><td>진행 형태</td><td>개인 프로젝트</td></tr>
+    <tr><td>GitHub</td><td>https://github.com/siuu0o/third-guess</td></tr>
+    <tr><td>배포 주소</td><td>http://s.jedutools.io:20157</td></tr>
+    <tr><td>작성일</td><td>2026-12-20</td></tr>
+  </table>
+</div>
+
+<!-- ============ 01 ============ -->
+<section class="chapter">
+<h2><span class="no">01</span>서비스 소개와 범위</h2>
+
+<h3>1.1 누가 무엇을 하는 서비스인가</h3>
+<div class="box"><p><b>회원은 공식 사건과 다른 회원이 만든 사건을 골라, 읽을 단서를 직접 선택하며 최대 세 번 안에 진실을 맞힌다. 회원은 자기 사건을 만들어 즉시 공개하고, 공식 사건의 첫 도전 결과로 랭킹을 겨룬다.</b></p></div>
+<p>바다거북 스프류의 수평적 사고 퀴즈는 보통 출제자가 옆에서 질문에 답해 주어야 진행됩니다. 혼자서는 즐기기 어렵고, 정답을 몇 번 만에 맞혔는지나 어떤 힌트를 봤는지가 남지 않습니다. 이 서비스는 출제자의 역할을 서버 규칙으로 옮겼습니다.</p>
+<ul>
+  <li>단서는 제목만 공개됩니다. 플레이어가 고른 단서만 본문이 열리고, 열 수 있는 개수는 사건마다 정한 정책을 따릅니다.</li>
+  <li>정답은 6개 선택지 중 하나이며 제출은 최대 3회입니다. 오답을 낼 때마다 단서를 더 열 수 있습니다.</li>
+  <li>진행 상태, 제출 기록, 점수는 서버 DB에 남아 새로고침이나 다른 기기에서도 이어집니다.</li>
+</ul>
+
+<h3>1.2 사용자와 역할</h3>
+<p>별도의 관리자 역할은 두지 않았습니다. 같은 회원이라도 자기 사건에서는 <b>작성자</b>, 다른 사람의 사건에서는 <b>플레이어</b>가 됩니다. 권한은 로그인 여부와 데이터 소유권으로 서버에서 구분합니다.</p>
+<table>
+  <tr><th style="width:15%">구분</th><th style="width:40%">할 수 있는 일</th><th>서버가 거절하는 일</th></tr>
+  <tr><td>비회원</td><td>공개 사건 목록·상세 조회, 랭킹 조회, 회원가입·로그인</td><td>게임 시작, 사건 작성, 좋아요 (401)</td></tr>
+  <tr><td>플레이어</td><td>공개 사건 플레이·이어하기·재도전, 단서 해금, 정답 제출, 좋아요, 내 기록·통계 조회</td><td>다른 회원의 게임 세션 조회·조작 (403), 종료된 게임에 제출 (409)</td></tr>
+  <tr><td>작성자</td><td>자기 사건 임시저장·미리보기·게시·수정·비공개·재게시·삭제</td><td>자기 사건 플레이·좋아요 (403), 다른 회원 사건·공식 사건 수정 (403), 플레이 기록이 생긴 사건의 내용 수정 (409)</td></tr>
+</table>
+<p>공식 사건 8개는 서버 시드 데이터로만 등록되며 어떤 회원 API로도 바꿀 수 없습니다.</p>
+
+<h3>1.3 핵심 흐름</h3>
+<p><b>사건 선택 → 게임 시작 → 단서 선택·해금 → 정답 제출(최대 3회) → 성공/실패 → 결과·해설 → 점수·랭킹 반영</b>이 중심 흐름입니다. 여기에 <b>사건 작성 → 게시 → 다른 회원의 플레이 → 내용 잠금</b>이라는 작성자 흐름이 연결됩니다.</p>
+
+<h3>1.4 구현한 기능</h3>
+<table>
+  <tr><th style="width:22%">영역</th><th>구현 내용</th></tr>
+  <tr><td>회원</td><td>가입, 로그인·로그아웃, 내 정보, 닉네임·비밀번호 변경. bcrypt 해시 저장, JWT를 HttpOnly 쿠키로 발급, 로그인 요청 횟수 제한</td></tr>
+  <tr><td>사건 탐색</td><td>공식·사용자 사건 목록(검색, 난이도·카테고리 필터, 최신·인기·클리어율 정렬, 페이지 이동), 상세(단서 제목만 공개)</td></tr>
+  <tr><td>게임</td><td>시작·이어하기, 선택형 단서 해금, 6지선다 정답 제출 최대 3회, 성공·실패 판정, 결과·해설·전체 단서 공개, 재도전</td></tr>
+  <tr><td>사건 작성</td><td>임시저장, 미리보기, 검증 후 즉시 게시, 수정, 비공개·재게시, 삭제(미사용 초안은 실제 삭제, 그 외 소프트 삭제), 플레이 기록이 생기면 내용 잠금</td></tr>
+  <tr><td>점수·기록</td><td>공식 사건 첫 도전 점수, 랭킹(내 순위 표시), 좋아요, 플레이 기록(상태 필터), 개인 통계(점수·순위·해결 수·클리어율·제작 수)</td></tr>
+  <tr><td>운영</td><td>JCloud 배포, systemd 상시 실행, 배포 자동화 스크립트, 화면 오류 시 빈 화면 대신 안내 화면</td></tr>
+</table>
+
+<h3>1.5 구현하지 않은 기능과 이유</h3>
+<table>
+  <tr><th style="width:26%">기능</th><th>제외한 이유</th></tr>
+  <tr><td>관리자 승인·신고·운영 관리</td><td>수업 시연 범위에서는 작성자가 즉시 게시하는 흐름을 핵심으로 정했습니다. 공개 서비스로 확장한다면 부적절한 사건을 처리할 관리자 역할과 신고 기능이 필요합니다(4.6 제한사항).</td></tr>
+  <tr><td>AI 정답 판정, 자유 서술형 답</td><td>판정 기준이 흔들리면 점수와 랭킹을 신뢰할 수 없습니다. 서버가 DB의 정답 선택지로만 판정합니다.</td></tr>
+  <tr><td>실시간 멀티플레이, 채팅, 댓글</td><td>혼자 푸는 퀴즈라는 핵심 흐름과 관계가 적습니다.</td></tr>
+  <tr><td>이미지 업로드, HTML 본문</td><td>사용자 콘텐츠를 일반 텍스트로만 다뤄 XSS 위험을 줄였습니다.</td></tr>
+  <tr><td>HTTPS</td><td>JCloud 포트 매핑 주소에 쓸 인증서가 없어 HTTP로 배포했습니다(4.6 제한사항).</td></tr>
+</table>
+</section>
+
+<!-- ============ 02 ============ -->
+<section class="chapter">
+<h2><span class="no">02</span>설계</h2>
+
+<h3>2.1 시스템 구성</h3>
+<svg class="diagram" viewBox="0 0 1000 150" xmlns="http://www.w3.org/2000/svg" font-family="Malgun Gothic, sans-serif">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+  <g font-size="15">
+    <rect x="10" y="30" width="210" height="90" rx="8" fill="#f2f0ec" stroke="#999"/>
+    <text x="115" y="65" text-anchor="middle" font-weight="700">브라우저</text>
+    <text x="115" y="90" text-anchor="middle" font-size="13">React 19 + Vite 6 (SPA)</text>
+    <rect x="300" y="10" width="420" height="130" rx="8" fill="#fff" stroke="#9a7b45" stroke-width="2"/>
+    <text x="510" y="36" text-anchor="middle" font-weight="700">Express 4 (Node.js 24) — 단일 프로세스</text>
+    <rect x="320" y="50" width="180" height="74" rx="6" fill="#f6f4ef" stroke="#bbb"/>
+    <text x="410" y="80" text-anchor="middle" font-size="13">정적 파일 제공</text>
+    <text x="410" y="102" text-anchor="middle" font-size="12" fill="#555">frontend/dist</text>
+    <rect x="520" y="50" width="180" height="74" rx="6" fill="#f6f4ef" stroke="#bbb"/>
+    <text x="610" y="74" text-anchor="middle" font-size="13">/api 라우터</text>
+    <text x="610" y="94" text-anchor="middle" font-size="11.5" fill="#555">인증 → 권한 → 상태·조건</text>
+    <text x="610" y="112" text-anchor="middle" font-size="11.5" fill="#555">→ 트랜잭션 저장</text>
+    <rect x="800" y="30" width="190" height="90" rx="8" fill="#f2f0ec" stroke="#999"/>
+    <text x="895" y="65" text-anchor="middle" font-weight="700">SQLite 파일 DB</text>
+    <text x="895" y="90" text-anchor="middle" font-size="13">node:sqlite · 9개 테이블</text>
+  </g>
+  <line x1="220" y1="75" x2="296" y2="75" stroke="#333" stroke-width="1.6" marker-end="url(#ar)"/>
+  <text x="258" y="66" text-anchor="middle" font-size="11" fill="#555">HTTP</text>
+  <line x1="720" y1="75" x2="796" y2="75" stroke="#333" stroke-width="1.6" marker-end="url(#ar)"/>
+  <text x="758" y="66" text-anchor="middle" font-size="11" fill="#555">SQL</text>
+</svg>
+<p>화면과 API를 같은 Express 프로세스가 같은 포트로 제공합니다. 브라우저 입장에서 출처가 하나이므로 CORS를 열 필요가 없고, 상태를 바꾸는 요청은 <code>Origin</code> 헤더가 배포 주소와 일치할 때만 받습니다. 개발 중에는 Vite 개발 서버가 <code>/api</code> 요청을 Express로 전달합니다.</p>
+
+<h3>2.2 ERD</h3>
+<svg class="diagram" viewBox="0 0 1000 690" xmlns="http://www.w3.org/2000/svg" font-family="Malgun Gothic, sans-serif" font-size="12.5">
+  <defs>
+    <marker id="many" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto"><path d="M11,6 L1,0 M11,6 L1,12 M11,6 L1,6" stroke="#555" stroke-width="1.3" fill="none"/></marker>
+    <marker id="one" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto"><path d="M7,0 L7,12" stroke="#555" stroke-width="1.5"/></marker>
+  </defs>
+  <g fill="none" stroke="#666" stroke-width="1.3">
+    <!-- users → stories (작성) -->
+    <path d="M100,148 L100,232" marker-end="url(#many)"/>
+    <!-- users → story_likes -->
+    <path d="M230,62 L286,62" marker-end="url(#many)"/>
+    <!-- stories → story_likes -->
+    <path d="M230,262 L392,262 L392,128" marker-end="url(#many)"/>
+    <!-- users → game_sessions -->
+    <path d="M230,120 L262,120 L262,190 L600,190 L600,232" marker-end="url(#many)"/>
+    <!-- users → score_records -->
+    <path d="M150,20 L150,8 L840,8 L840,22" marker-end="url(#many)"/>
+    <!-- stories → score_records -->
+    <path d="M230,300 L470,300 L470,170 L790,170 L790,160" marker-end="url(#many)"/>
+    <!-- game_sessions → score_records (1:0..1) -->
+    <path d="M700,232 L700,205 L890,205 L890,160" marker-end="url(#one)"/>
+    <!-- stories → game_sessions -->
+    <path d="M230,360 L516,360" marker-end="url(#many)"/>
+    <!-- stories → clues -->
+    <path d="M80,420 L80,486" marker-end="url(#many)"/>
+    <!-- stories → choices -->
+    <path d="M190,420 L190,452 L380,452 L380,486" marker-end="url(#many)"/>
+    <!-- game_sessions → clue_unlocks -->
+    <path d="M600,440 L600,486" marker-end="url(#many)"/>
+    <!-- game_sessions → answer_attempts -->
+    <path d="M740,400 L860,400 L860,486" marker-end="url(#many)"/>
+    <!-- clues → clue_unlocks -->
+    <path d="M120,614 L120,664 L560,664 L560,580" marker-end="url(#many)"/>
+    <!-- choices → answer_attempts -->
+    <path d="M420,614 L420,648 L820,648 L820,636" marker-end="url(#many)"/>
+  </g>
+  <g font-size="11" fill="#7a5f2e">
+    <text x="106" y="196">작성(공식은 NULL)</text>
+    <text x="236" y="56">좋아요</text>
+    <text x="272" y="184">플레이</text>
+    <text x="480" y="186">점수</text>
+    <text x="712" y="222">세션당 0..1</text>
+    <text x="300" y="353">세션</text>
+    <text x="604" y="470">해금</text>
+    <text x="760" y="393">제출</text>
+  </g>
+  <!-- 테이블 박스: 머리 28px, 행 17px -->
+  <g id="tables">
+    <!-- users -->
+    <rect x="10" y="20" width="220" height="128" rx="5" fill="#fff" stroke="#333"/><rect x="10" y="20" width="220" height="28" rx="5" fill="#2b2b2e"/>
+    <text x="20" y="39" fill="#fff" font-weight="700">users</text>
+    <text x="20" y="66"><tspan font-weight="700">id</tspan> PK</text>
+    <text x="20" y="83">username UNIQUE</text>
+    <text x="20" y="100">nickname UNIQUE</text>
+    <text x="20" y="117">password_hash (bcrypt)</text>
+    <text x="20" y="134">created_at, updated_at</text>
+    <!-- story_likes -->
+    <rect x="290" y="30" width="200" height="98" rx="5" fill="#fff" stroke="#333"/><rect x="290" y="30" width="200" height="28" rx="5" fill="#2b2b2e"/>
+    <text x="300" y="49" fill="#fff" font-weight="700">story_likes</text>
+    <text x="300" y="76"><tspan font-weight="700">user_id</tspan> PK·FK</text>
+    <text x="300" y="93"><tspan font-weight="700">story_id</tspan> PK·FK</text>
+    <text x="300" y="110">created_at</text>
+    <!-- score_records -->
+    <rect x="740" y="22" width="250" height="138" rx="5" fill="#fff" stroke="#333"/><rect x="740" y="22" width="250" height="28" rx="5" fill="#2b2b2e"/>
+    <text x="750" y="41" fill="#fff" font-weight="700">score_records</text>
+    <text x="750" y="68"><tspan font-weight="700">id</tspan> PK</text>
+    <text x="750" y="85">user_id FK, story_id FK</text>
+    <text x="750" y="102">session_id FK UNIQUE</text>
+    <text x="750" y="119">score ≥ 0</text>
+    <text x="750" y="136" fill="#7a5f2e">UNIQUE(user_id, story_id)</text>
+    <text x="750" y="152" fill="#7a5f2e">공식 첫 도전 1건만</text>
+    <!-- stories -->
+    <rect x="10" y="232" width="220" height="188" rx="5" fill="#fff" stroke="#333"/><rect x="10" y="232" width="220" height="28" rx="5" fill="#2b2b2e"/>
+    <text x="20" y="251" fill="#fff" font-weight="700">stories</text>
+    <text x="20" y="278"><tspan font-weight="700">id</tspan> PK</text>
+    <text x="20" y="295">author_id FK (NULL=공식)</text>
+    <text x="20" y="312">type OFFICIAL|COMMUNITY</text>
+    <text x="20" y="329">status DRAFT|PUBLISHED|</text>
+    <text x="20" y="346">    PRIVATE|DELETED</text>
+    <text x="20" y="363">difficulty, category</text>
+    <text x="20" y="380">title, description, question</text>
+    <text x="20" y="397">initial_clue_limit (I), first_/</text>
+    <text x="20" y="414">second_wrong_clue_bonus (A/B)</text>
+    <!-- game_sessions -->
+    <rect x="520" y="232" width="220" height="208" rx="5" fill="#fff" stroke="#333"/><rect x="520" y="232" width="220" height="28" rx="5" fill="#2b2b2e"/>
+    <text x="530" y="251" fill="#fff" font-weight="700">game_sessions</text>
+    <text x="530" y="278"><tspan font-weight="700">id</tspan> PK</text>
+    <text x="530" y="295">user_id FK, story_id FK</text>
+    <text x="530" y="312">attempt_no ≥ 1 (1=첫 도전)</text>
+    <text x="530" y="329">attempts_used 0~3</text>
+    <text x="530" y="346">status IN_PROGRESS|</text>
+    <text x="530" y="363">    CLEARED|FAILED</text>
+    <text x="530" y="380">started_at, finished_at</text>
+    <text x="530" y="400" fill="#7a5f2e">UNIQUE(user, story, attempt_no)</text>
+    <text x="530" y="417" fill="#7a5f2e">진행 중 세션 1개(부분 UNIQUE)</text>
+    <text x="530" y="434" fill="#7a5f2e">상태·횟수·종료시각 CHECK</text>
+    <!-- clues -->
+    <rect x="10" y="486" width="220" height="128" rx="5" fill="#fff" stroke="#333"/><rect x="10" y="486" width="220" height="28" rx="5" fill="#2b2b2e"/>
+    <text x="20" y="505" fill="#fff" font-weight="700">clues</text>
+    <text x="20" y="532"><tspan font-weight="700">id</tspan> PK</text>
+    <text x="20" y="549">story_id FK</text>
+    <text x="20" y="566">title, content</text>
+    <text x="20" y="583">display_order</text>
+    <text x="20" y="600" fill="#7a5f2e">UNIQUE(story, title)</text>
+    <!-- choices -->
+    <rect x="290" y="486" width="200" height="128" rx="5" fill="#fff" stroke="#333"/><rect x="290" y="486" width="200" height="28" rx="5" fill="#2b2b2e"/>
+    <text x="300" y="505" fill="#fff" font-weight="700">choices</text>
+    <text x="300" y="532"><tspan font-weight="700">id</tspan> PK</text>
+    <text x="300" y="549">story_id FK</text>
+    <text x="300" y="566">content, display_order</text>
+    <text x="300" y="583">is_correct 0|1</text>
+    <text x="300" y="600" fill="#7a5f2e">정답 1개(부분 UNIQUE)</text>
+    <!-- clue_unlocks -->
+    <rect x="520" y="486" width="200" height="94" rx="5" fill="#fff" stroke="#333"/><rect x="520" y="486" width="200" height="28" rx="5" fill="#2b2b2e"/>
+    <text x="530" y="505" fill="#fff" font-weight="700">clue_unlocks</text>
+    <text x="530" y="532"><tspan font-weight="700">session_id</tspan> PK·FK</text>
+    <text x="530" y="549"><tspan font-weight="700">clue_id</tspan> PK·FK</text>
+    <text x="530" y="566">unlocked_at</text>
+    <!-- answer_attempts -->
+    <rect x="750" y="486" width="240" height="150" rx="5" fill="#fff" stroke="#333"/><rect x="750" y="486" width="240" height="28" rx="5" fill="#2b2b2e"/>
+    <text x="760" y="505" fill="#fff" font-weight="700">answer_attempts</text>
+    <text x="760" y="532"><tspan font-weight="700">id</tspan> PK</text>
+    <text x="760" y="549">session_id FK, choice_id FK</text>
+    <text x="760" y="566">attempt_number 1~3, is_correct</text>
+    <text x="760" y="583">request_id, response_json</text>
+    <text x="760" y="602" fill="#7a5f2e">UNIQUE(session, attempt_number)</text>
+    <text x="760" y="619" fill="#7a5f2e">UNIQUE(session, choice)</text>
+    <text x="760" y="632" fill="#7a5f2e" font-size="11">UNIQUE(session, request_id)</text>
+  </g>
+</svg>
+<p class="small muted">선 끝의 갈래 모양은 "여러 개", 세로 막대는 "하나 이하"를 뜻합니다. 갈색 글씨는 규칙을 DB에서 강제하는 제약입니다.</p>
+<p>점수(<code>score_records</code>)와 좋아요(<code>story_likes</code>)를 제외한 상태는 모두 원본 기록에서 계산합니다. 예를 들어 "남은 단서 열람 기회"를 별도 칼럼에 저장하지 않고, 세션의 오답 수와 <code>clue_unlocks</code> 행 수로 매번 계산합니다. 카운터와 기록이 서로 어긋날 여지를 없애기 위해서입니다. 외래키는 기록 보존을 위해 대부분 <code>ON DELETE RESTRICT</code>이고, 단서·선택지만 미사용 초안 삭제 시 함께 지워지도록 <code>CASCADE</code>입니다.</p>
+</section>
+
+<section class="chapter">
+<h3 style="margin-top:0">2.3 핵심 상태전이도 ① 게임 세션</h3>
+<svg class="diagram" viewBox="0 0 1000 230" xmlns="http://www.w3.org/2000/svg" font-family="Malgun Gothic, sans-serif" font-size="14">
+  <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+  <circle cx="30" cy="110" r="10" fill="#333"/>
+  <line x1="40" y1="110" x2="146" y2="110" stroke="#333" stroke-width="1.6" marker-end="url(#a2)"/>
+  <text x="93" y="98" text-anchor="middle" font-size="12">게임 시작</text>
+  <text x="93" y="132" text-anchor="middle" font-size="11" fill="#666">또는 재도전</text>
+  <rect x="150" y="70" width="230" height="80" rx="10" fill="#f6f4ef" stroke="#9a7b45" stroke-width="2"/>
+  <text x="265" y="104" text-anchor="middle" font-weight="700">IN_PROGRESS</text>
+  <text x="265" y="128" text-anchor="middle" font-size="12" fill="#555">제출 0~2회 사용</text>
+  <path d="M210,70 C210,20 320,20 320,70" fill="none" stroke="#333" stroke-width="1.5" marker-end="url(#a2)"/>
+  <text x="265" y="18" text-anchor="middle" font-size="12">오답(1·2회째) → 단서 열람 한도 +A / +B</text>
+  <rect x="600" y="20" width="200" height="66" rx="10" fill="#eaf4ec" stroke="#2f7a45" stroke-width="2"/>
+  <text x="700" y="50" text-anchor="middle" font-weight="700">CLEARED</text>
+  <text x="700" y="72" text-anchor="middle" font-size="12" fill="#555">종료 · 정답·해설 공개</text>
+  <rect x="600" y="140" width="200" height="66" rx="10" fill="#f8ecec" stroke="#a33" stroke-width="2"/>
+  <text x="700" y="170" text-anchor="middle" font-weight="700">FAILED</text>
+  <text x="700" y="192" text-anchor="middle" font-size="12" fill="#555">종료 · 정답·해설 공개</text>
+  <path d="M380,95 L596,55" fill="none" stroke="#333" stroke-width="1.6" marker-end="url(#a2)"/>
+  <text x="480" y="62" text-anchor="middle" font-size="12">정답 (1~3회째)</text>
+  <path d="M380,128 L596,170" fill="none" stroke="#333" stroke-width="1.6" marker-end="url(#a2)"/>
+  <text x="480" y="170" text-anchor="middle" font-size="12">3회째 오답</text>
+  <text x="820" y="105" font-size="12" fill="#555">종료 상태에서는</text>
+  <text x="820" y="123" font-size="12" fill="#555">해금·제출 금지(409).</text>
+  <text x="820" y="141" font-size="12" fill="#555">재도전은 새 세션</text>
+  <text x="820" y="159" font-size="12" fill="#555">(attempt_no + 1)</text>
+</svg>
+<table>
+  <tr><th style="width:13%">행동</th><th style="width:13%">실행 주체</th><th>허용 조건 (서버 검사)</th><th style="width:22%">거절 예</th></tr>
+  <tr><td>게임 시작</td><td>로그인 회원</td><td>사건이 PUBLISHED이고 본인이 작성자가 아님. 같은 사건에 진행 중 세션이 있으면 새로 만들지 않고 그 세션을 반환</td><td>401, 비공개 404, 본인 사건 403, 이미 끝낸 사건 409 RETRY_REQUIRED</td></tr>
+  <tr><td>단서 해금</td><td>세션 소유자</td><td>IN_PROGRESS이고 단서가 그 사건 소속이며, 누적 한도 L에 남은 기회가 있음. 이미 연 단서는 기회를 쓰지 않고 다시 보여 줌</td><td>타인 403, 한도 초과 409 CLUE_LIMIT_REACHED, 종료 후 409</td></tr>
+  <tr><td>정답 제출</td><td>세션 소유자</td><td>IN_PROGRESS, 제출 3회 미만, 선택지가 그 사건 소속, 이전에 낸 선택지가 아님. 같은 requestId 재전송이면 저장된 응답 반환</td><td>다른 사건 선택지 400, 같은 선택지 409 DUPLICATE_ANSWER, 종료 후 409</td></tr>
+  <tr><td>결과 조회</td><td>세션 소유자</td><td>CLEARED 또는 FAILED일 때만 정답·해설·전체 단서 공개</td><td>진행 중 409 GAME_NOT_FINISHED</td></tr>
+  <tr><td>재도전</td><td>세션 소유자</td><td>종료된 세션이고 사건이 아직 공개 상태. 새 세션은 빈 해금 기록과 초기 한도 I로 시작, 이전 기록은 그대로</td><td>진행 중 세션 409, 비공개·삭제된 사건 404</td></tr>
+</table>
+<div class="box">
+<p><b>단서 열람 한도.</b> 사건마다 저장된 정책 I(처음), A(첫 오답 후), B(둘째 오답 후)와 실제 단서 수 N, 오답 수 W, 이미 연 단서 수 U로 서버가 계산합니다.</p>
+<p><code>L = min(N, I + (W≥1 ? A : 0) + (W≥2 ? B : 0))</code>, 남은 기회 <code>R = max(0, L − U)</code>. 쓰지 않은 기회는 다음 단계로 이월됩니다. 예를 들어 I=2, A=2, B=1인 사건에서 처음 1개만 열고 오답을 내면 남은 기회는 3개입니다.</p>
+</div>
+
+<h3>2.4 핵심 상태전이도 ② 사용자 사건(스토리)</h3>
+<svg class="diagram" viewBox="0 0 1000 200" xmlns="http://www.w3.org/2000/svg" font-family="Malgun Gothic, sans-serif" font-size="14">
+  <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+  <circle cx="30" cy="70" r="10" fill="#333"/>
+  <line x1="40" y1="70" x2="106" y2="70" stroke="#333" stroke-width="1.6" marker-end="url(#a3)"/>
+  <text x="72" y="58" text-anchor="middle" font-size="12">작성</text>
+  <rect x="110" y="40" width="160" height="60" rx="10" fill="#f6f4ef" stroke="#999" stroke-width="2"/>
+  <text x="190" y="76" text-anchor="middle" font-weight="700">DRAFT</text>
+  <rect x="400" y="40" width="180" height="60" rx="10" fill="#eaf4ec" stroke="#2f7a45" stroke-width="2"/>
+  <text x="490" y="76" text-anchor="middle" font-weight="700">PUBLISHED</text>
+  <rect x="710" y="40" width="160" height="60" rx="10" fill="#f6f4ef" stroke="#999" stroke-width="2"/>
+  <text x="790" y="76" text-anchor="middle" font-weight="700">PRIVATE</text>
+  <rect x="400" y="140" width="180" height="50" rx="10" fill="#f8ecec" stroke="#a33" stroke-width="2"/>
+  <text x="490" y="170" text-anchor="middle" font-weight="700">DELETED</text>
+  <line x1="270" y1="70" x2="396" y2="70" stroke="#333" stroke-width="1.6" marker-end="url(#a3)"/>
+  <text x="333" y="60" text-anchor="middle" font-size="12">게시 (전체 검증)</text>
+  <line x1="580" y1="60" x2="706" y2="60" stroke="#333" stroke-width="1.6" marker-end="url(#a3)"/>
+  <text x="643" y="52" text-anchor="middle" font-size="12">비공개</text>
+  <line x1="706" y1="82" x2="584" y2="82" stroke="#333" stroke-width="1.6" marker-end="url(#a3)"/>
+  <text x="643" y="98" text-anchor="middle" font-size="12">재게시</text>
+  <path d="M190,100 L190,165 L396,165" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#a3)"/>
+  <line x1="490" y1="100" x2="490" y2="136" stroke="#333" stroke-width="1.4" marker-end="url(#a3)"/>
+  <path d="M790,100 L790,165 L584,165" fill="none" stroke="#333" stroke-width="1.4" marker-end="url(#a3)"/>
+  <text x="290" y="158" text-anchor="middle" font-size="12">삭제</text>
+  <text x="690" y="158" text-anchor="middle" font-size="12">삭제</text>
+  <text x="200" y="122" font-size="11.5" fill="#555">플레이 기록 없는 초안 삭제는</text>
+  <text x="200" y="137" font-size="11.5" fill="#555">행 자체를 지움</text>
+  <text x="900" y="62" font-size="11.5" fill="#555">DELETED는</text>
+  <text x="900" y="78" font-size="11.5" fill="#555">복원·수정 불가</text>
+</svg>
+<table>
+  <tr><th style="width:15%">행동</th><th style="width:12%">실행 주체</th><th>허용 조건 (서버 검사)</th></tr>
+  <tr><td>임시저장</td><td>로그인 회원</td><td>제목만 필수. 값이 있으면 자료형과 최대 길이 검사. <code>authorId</code>, <code>type</code>, <code>status</code>를 요청 본문으로 보내면 400</td></tr>
+  <tr><td>게시</td><td>작성자</td><td>제목 1~80자, 설명 20~3000자, 질문 1~300자, 단서 3~12개(제목 중복 금지), 서로 다른 선택지 정확히 6개, 정답 1개, 해설 1~2000자, 정책 <code>1 ≤ I &lt; N</code>, <code>I+A+B ≤ N</code></td></tr>
+  <tr><td>내용 수정</td><td>작성자</td><td>그 사건의 게임 세션이 하나도 없을 때만. 세션이 생긴 뒤에는 409 STORY_LOCKED. 잠금 확인과 수정은 같은 트랜잭션에서 처리</td></tr>
+  <tr><td>비공개·재게시</td><td>작성자</td><td>PUBLISHED ↔ PRIVATE. 비공개 중에는 새 시작·재도전이 막히지만 진행 중이던 세션은 끝까지 할 수 있음</td></tr>
+  <tr><td>삭제</td><td>작성자</td><td>세션이 없는 DRAFT는 행 삭제. 그 외에는 DELETED로 바꾸는 소프트 삭제로 플레이 기록 보존</td></tr>
+  <tr><td>좋아요</td><td>작성자가 아닌 회원</td><td>PUBLISHED 사건만. 사용자당 1회(복합 PK), PUT·DELETE 반복은 결과가 같음</td></tr>
+</table>
+
+<h3>2.5 점수와 랭킹 규칙</h3>
+<div class="grid2">
+<table>
+  <tr><th>결과</th><th class="n">기본 점수</th><th>난이도</th><th class="n">배율</th></tr>
+  <tr><td>1회째 정답</td><td class="n">100</td><td>쉬움 EASY</td><td class="n">×1</td></tr>
+  <tr><td>2회째 정답</td><td class="n">70</td><td>보통 NORMAL</td><td class="n">×1.5</td></tr>
+  <tr><td>3회째 정답</td><td class="n">40</td><td>어려움 HARD</td><td class="n">×2</td></tr>
+  <tr><td>실패</td><td class="n">0</td><td>전문가 EXPERT</td><td class="n">×2.5</td></tr>
+</table>
+<div>
+<p>점수 = 기본 점수 × 난이도 배율(예: 보통 사건 2회째 정답 = 105점). <b>공식 사건의 첫 도전(attempt_no=1)</b>이 끝날 때 한 번만 기록하고, 실패도 0점으로 남깁니다. 재도전과 사용자 사건은 점수가 없습니다.</p>
+<p>랭킹은 점수 합계 내림차순, 같으면 해결 건수 내림차순, 그래도 같으면 가입 순서(사용자 ID)입니다.</p>
+</div>
+</div>
+</section>
+
+<section>
+<h3>2.6 주요 API</h3>
+<p>모든 상태 변경 요청은 로그인 쿠키(JWT)와 <code>Origin</code> 검사를 거칩니다. 요청 본문의 사용자 ID, 점수, 정답 여부 같은 값은 신뢰하지 않고 쿠키에서 확인한 사용자 ID만 사용합니다.</p>
+<table>
+  <tr><th style="width:36%">메서드 · 경로</th><th style="width:15%">권한</th><th>역할 · 대표 오류</th></tr>
+  <tr><td colspan="3"><span class="tag">인증</span></td></tr>
+  <tr><td><code>POST /api/auth/register</code></td><td>누구나</td><td>가입, 비밀번호 bcrypt 해시 저장 · 중복 아이디·닉네임 409</td></tr>
+  <tr><td><code>POST /api/auth/login</code></td><td>누구나</td><td>JWT를 HttpOnly·SameSite=Lax 쿠키로 발급 · 401, 15분당 20회 초과 429</td></tr>
+  <tr><td><code>POST /api/auth/logout</code></td><td>로그인</td><td>쿠키 만료</td></tr>
+  <tr><td><code>GET · PATCH /api/auth/me</code>, <code>PATCH /api/auth/password</code></td><td>로그인</td><td>내 정보 조회, 닉네임 변경, 비밀번호 변경 · 401</td></tr>
+  <tr><td colspan="3"><span class="tag">사건(스토리)</span></td></tr>
+  <tr><td><code>GET /api/stories</code></td><td>누구나</td><td>목록. type·difficulty·category·search·sort(latest/popular/clearRate)·page·limit(최대 50) · 잘못된 조건 400</td></tr>
+  <tr><td><code>GET /api/stories/:id</code></td><td>누구나</td><td>상세. 단서는 제목만, 정답·해설 제외 · 비공개·없음 404</td></tr>
+  <tr><td><code>POST /api/stories</code></td><td>로그인</td><td>사용자 사건 DRAFT 생성 · 서버 관리 필드 위조 400</td></tr>
+  <tr><td><code>GET /api/stories/:id/edit</code></td><td>작성자</td><td>정답·단서 본문을 포함한 편집 데이터 · 타인 403</td></tr>
+  <tr><td><code>PUT /api/stories/:id</code></td><td>작성자</td><td>전체 수정 · 타인·공식 403, 플레이 기록 있음 409 STORY_LOCKED</td></tr>
+  <tr><td><code>PATCH /api/stories/:id/status</code></td><td>작성자</td><td>게시·비공개·재게시 · 게시 조건 미충족 400</td></tr>
+  <tr><td><code>DELETE /api/stories/:id</code></td><td>작성자</td><td>미사용 초안은 실제 삭제, 그 외 소프트 삭제</td></tr>
+  <tr><td><code>PUT · DELETE /api/stories/:id/like</code></td><td>비작성자 회원</td><td>좋아요 등록·취소(반복 안전) · 본인 사건 403, 비공개 404</td></tr>
+  <tr><td colspan="3"><span class="tag">게임</span></td></tr>
+  <tr><td><code>POST /api/games</code></td><td>로그인</td><td>새 세션 생성(201) 또는 진행 중 세션 반환(200) · 끝낸 사건 409 RETRY_REQUIRED</td></tr>
+  <tr><td><code>GET /api/games/:id</code></td><td>세션 소유자</td><td>진행 상태와 연 단서 본문만 · 타인 403</td></tr>
+  <tr><td><code>PUT /api/games/:id/clues/:clueId</code></td><td>세션 소유자</td><td>선택한 단서 해금 · 한도 초과 409, 다른 사건 단서 400</td></tr>
+  <tr><td><code>POST /api/games/:id/answers</code></td><td>세션 소유자</td><td><code>{choiceId, requestId}</code>로 제출·판정, 종료 시 점수 기록 · 400/409</td></tr>
+  <tr><td><code>GET /api/games/:id/result</code></td><td>세션 소유자</td><td>종료 후 정답·해설·전체 단서·제출 기록·점수 · 진행 중 409</td></tr>
+  <tr><td><code>POST /api/games/:id/retry</code></td><td>세션 소유자</td><td>종료된 세션에서 새 도전 생성</td></tr>
+  <tr><td colspan="3"><span class="tag">기록·랭킹</span></td></tr>
+  <tr><td><code>GET /api/users/me/stories</code></td><td>로그인</td><td>내가 만든 사건, 상태, 수정 잠금 여부, 플레이 수, 좋아요 수</td></tr>
+  <tr><td><code>GET /api/users/me/history</code></td><td>로그인</td><td>내 세션만, 상태 필터(IN_PROGRESS/CLEARED/FAILED), 세션별 점수 · 잘못된 필터 400</td></tr>
+  <tr><td><code>GET /api/users/me/stats</code></td><td>로그인</td><td>총점, 순위, 해결한 사건 수, 첫 도전 클리어율, 제작 수</td></tr>
+  <tr><td><code>GET /api/rankings</code></td><td>누구나</td><td>순위표, 로그인 시 내 순위 포함 · 잘못된 page/limit 400</td></tr>
+  <tr><td><code>GET /api/health</code></td><td>누구나</td><td>서버와 DB 연결 상태</td></tr>
+</table>
+<p class="small muted">오류 응답은 <code>{ code, message }</code> 형식입니다. DB 예외의 세부 내용은 사용자에게 보내지 않고 500 INTERNAL_ERROR로 바꿉니다.</p>
+</section>
+
+<!-- ============ 03 ============ -->
+<section class="chapter">
+<h2><span class="no">03</span>구현과 설계 결정</h2>
+
+<h3>3.1 기술 구성</h3>
+<table>
+  <tr><th style="width:18%">영역</th><th>사용 기술</th></tr>
+  <tr><td>화면</td><td>React 19, React Router 7, Vite 6, 일반 CSS(다크 테마, 모바일 반응형), lucide-react 아이콘</td></tr>
+  <tr><td>서버</td><td>Node.js 24.22.3, Express 4, jsonwebtoken, bcrypt, helmet(보안 헤더·CSP), express-rate-limit, cookie-parser</td></tr>
+  <tr><td>DB</td><td>SQLite 3.54 (Node.js 내장 <code>node:sqlite</code>) + 직접 만든 동기 트랜잭션 어댑터</td></tr>
+  <tr><td>테스트</td><td>Vitest 2, Supertest 7 (테스트마다 새 인메모리 SQLite)</td></tr>
+  <tr><td>배포</td><td>JCloud Ubuntu 인스턴스, systemd, 배포 스크립트 <code>deploy/jcloud-setup.sh</code></td></tr>
+</table>
+<p>코드는 <code>backend/src/routes</code>(HTTP 입출력), <code>backend/src/services</code>(규칙과 트랜잭션), <code>backend/src/middleware</code>(인증·Origin 검사)로 나눴습니다. 규칙은 모두 서비스 계층에 있어 화면 없이 Supertest로 검증할 수 있습니다.</p>
+
+<h3>3.2 주요 설계 결정과 이유</h3>
+<table>
+  <tr><th style="width:27%">선택</th><th>이유</th></tr>
+  <tr><td>정답 판정·한도 계산을 서버에서만</td><td>화면에 정답이 있으면 개발자 도구로 볼 수 있습니다. 진행 중 응답, 공개 상세, 프론트엔드 빌드 파일 어디에도 정답·해설·잠긴 단서 본문을 넣지 않고, 종료 후 결과 API에서만 공개합니다. 공식 사건 원본은 백엔드 전용 파일에만 있습니다.</td></tr>
+  <tr><td>남은 기회를 저장하지 않고 기록에서 계산</td><td><code>attempts_used</code>와 <code>clue_unlocks</code> 행 수만 있으면 한도가 정해집니다. 별도 카운터를 두면 둘 중 하나만 바뀌는 불일치가 생길 수 있어 제외했습니다.</td></tr>
+  <tr><td>제출마다 <code>requestId</code>(UUID)</td><td>네트워크가 끊겨 같은 제출을 다시 보내도 기회가 두 번 줄지 않게 했습니다. <code>UNIQUE(session_id, request_id)</code>와 응답 스냅샷(<code>response_json</code>)으로 같은 요청에는 저장된 응답을 돌려줍니다.</td></tr>
+  <tr><td>모든 쓰기를 동기 <code>BEGIN IMMEDIATE</code> 트랜잭션으로</td><td>SQLite에서 쓰기 잠금을 트랜잭션 시작 시점에 잡아, 검사와 저장 사이에 다른 요청이 끼어들지 못하게 했습니다. 어댑터는 비동기 콜백과 중첩 트랜잭션을 거절해 실수로 <code>await</code>를 넣는 것을 막습니다.</td></tr>
+  <tr><td>DB 제약을 최종 방어선으로</td><td>코드 검사를 빠뜨려도 진행 중 세션 1개, 정답 선택지 1개, 사건당 점수 1건, 상태별 횟수·종료 시각이 DB의 UNIQUE·CHECK·부분 인덱스로 보장됩니다.</td></tr>
+  <tr><td>첫 도전만 점수</td><td>재도전은 이미 정답을 본 뒤이므로 점수를 주면 랭킹이 무의미해집니다. <code>attempt_no=1</code>인 공식 세션만 대상으로 했습니다.</td></tr>
+  <tr><td>플레이 후 사건 내용 잠금, 삭제는 소프트 삭제</td><td>이미 푼 사람의 결과 화면이 수정된 정답으로 바뀌면 안 됩니다. 버전 테이블 대신 세션이 생기면 내용을 잠그고, 삭제해도 행을 남겨 기록을 보존했습니다.</td></tr>
+  <tr><td>JWT를 HttpOnly 쿠키 + Origin 검사</td><td>스크립트가 토큰을 읽을 수 없게 하고(XSS 대비), 쿠키가 자동으로 붙는 특성 때문에 생기는 CSRF는 <code>Origin</code>이 배포 주소와 다르면 403으로 막았습니다.</td></tr>
+  <tr><td>SQLite, 단일 프로세스</td><td>JCloud 인스턴스 하나에서 별도 DB 서버 없이 운영할 수 있고, 수업 시연 규모에 충분합니다. 화면과 API를 같은 출처로 제공해 CORS 설정이 필요 없습니다.</td></tr>
+</table>
+
+<h3>3.3 여러 데이터를 함께 바꾸는 작업: 정답 제출</h3>
+<p>정답 제출은 세션 상태, 제출 기록, 점수를 함께 바꿉니다. 모두 한 트랜잭션 안에서 처리하므로 중간에 하나라도 실패하면 전부 되돌아갑니다(<code>backend/src/services/gameService.js</code>).</p>
+<pre>인증된 사용자 ID 확인 (쿠키의 JWT)
+BEGIN IMMEDIATE
+  ① 세션 존재·소유자 확인               → 없음 404, 타인 403
+  ② 같은 requestId 기록이 있으면 저장된 응답 반환 (중복 요청)
+  ③ IN_PROGRESS이고 제출 3회 미만인지     → 아니면 409 GAME_FINISHED
+  ④ 선택지가 그 사건 소속인지, 이미 낸 선택지가 아닌지 → 400 / 409
+  ⑤ DB의 is_correct로 판정, attempts_used + 1
+  ⑥ 정답 → CLEARED, 3회째 오답 → FAILED, 그 외 IN_PROGRESS
+  ⑦ answer_attempts INSERT (응답 스냅샷 포함)
+  ⑧ 종료이고 공식 사건 첫 도전이면 score_records INSERT
+  ⑨ game_sessions UPDATE (횟수·상태·종료 시각)
+COMMIT  (어느 단계든 예외 → ROLLBACK, 사용자에게는 실패 이유만 전달)</pre>
+<p>단서 해금, 게임 시작·재도전, 사건 생성·수정(단서·선택지 일괄 교체), 좋아요, 공식 사건 시드도 같은 방식입니다. 4.2절의 롤백 테스트는 트리거로 중간 INSERT를 강제로 실패시켜, 세션·제출 기록·점수가 모두 원래대로인지 확인합니다.</p>
+
+<h3>3.4 재사용 범위</h3>
+<ul>
+  <li><b>수업 9주차 검색·정렬·페이징 실습</b>: 목록 API의 <code>search · sort · page · limit</code> 쿼리 구성 방식을 참고했습니다. 실습은 메모리 배열을 다뤘으므로 SQLite 쿼리와 정렬 화이트리스트, 입력 검증으로 새로 작성했습니다.</li>
+  <li><b>JWT 인증</b>: 수업에서 다룬 JWT 개념을 쓰되, 토큰을 응답 본문이 아니라 HttpOnly 쿠키로 주고 issuer·audience·만료를 모두 검증하도록 바꿨습니다.</li>
+  <li>실습·과제 코드 파일을 저장소에 그대로 복사하지는 않았습니다. 저장소의 첫 커밋은 README와 <code>.gitignore</code>뿐이고, 이후 코드는 이 프로젝트를 위해 새로 작성했습니다. 공식 사건 8개도 기존 유명 문제를 옮기지 않고 새로 만든 내용입니다.</li>
+</ul>
+</section>
+
+<section>
+<h3>3.5 개발 중 해결한 문제</h3>
+<table>
+  <tr><th style="width:10%">날짜</th><th style="width:24%">문제</th><th style="width:27%">원인</th><th>해결과 확인</th></tr>
+  <tr><td class="nowrap">12-01</td><td>비밀번호 길이 검증을 넣은 뒤 요청 제한 테스트 1건 실패</td><td>테스트가 새 규칙에 어긋나는 4자 비밀번호를 쓰고 있었음</td><td>bcrypt가 72바이트 이후를 무시하므로 72바이트 초과 비밀번호를 거절하도록 추가하고, 테스트 입력을 유효한 길이로 고쳐 11/11 통과</td></tr>
+  <tr><td class="nowrap">12-02</td><td>백엔드 시작과 테스트 40개가 모두 실패</td><td>Windows Smart App Control이 서명되지 않은 <code>better-sqlite3</code> 네이티브 모듈을 차단(이벤트 로그와 정책 ID로 확인)</td><td>보안 기능을 끄지 않고 Node.js 내장 <code>node:sqlite</code>로 전환. 기존 서비스 코드가 그대로 쓰도록 동기 트랜잭션 어댑터를 만들고 어댑터 테스트 5개 추가. 기존 DB는 <code>backup()</code>으로 백업 후 9개 테이블 행 수·비밀번호 해시 비교로 보존 확인. 45/45 통과</td></tr>
+  <tr><td class="nowrap">12-20</td><td>HTTP로 배포하면 로그인이 유지되지 않고 화면 파일이 깨짐</td><td>운영 모드에서 쿠키 Secure 속성과 CSP <code>upgrade-insecure-requests</code>, HSTS가 켜져 HTTP에서는 쿠키가 저장되지 않음</td><td><code>USE_HTTPS</code> 설정을 추가해 HTTP 배포에서는 세 가지를 끄도록 함. 운영 모드 HTTP 테스트 추가</td></tr>
+  <tr><td class="nowrap">12-20</td><td>저장소가 비공개라 서버에서 <code>git clone</code> 불가</td><td>익명 접근 시 GitHub가 404 반환</td><td><code>git archive</code>로 압축해 <code>scp</code>로 올리고, 배포 스크립트가 업로드된 소스를 쓰도록 변경</td></tr>
+  <tr><td class="nowrap">12-20</td><td>로그인 후 화면 전체가 검게 나옴(개발 서버)</td><td>OneDrive 폴더에서 파일을 연달아 저장할 때 Vite 개발 서버가 이전 모듈을 제공해 <code>ReferenceError</code> 발생</td><td>개발 서버 재시작으로 해결. 같은 종류의 오류가 나도 빈 화면 대신 안내와 복구 버튼이 보이도록 오류 경계(ErrorBoundary) 추가. 강제 오류로 안내 화면과 이동 후 복구 확인</td></tr>
+  <tr><td class="nowrap">12-20</td><td>배포 사이트에서 정답 제출 버튼이 "처리 중…"에서 멈춤</td><td><code>crypto.randomUUID()</code>는 HTTPS나 localhost(보안 컨텍스트)에서만 제공됨. 배포 주소는 HTTP라 예외가 발생했고, 그 코드가 <code>try</code> 밖에 있어 처리 중 상태가 풀리지 않음. 요청은 서버로 가지 않아 제출 기회는 줄지 않음</td><td><code>randomUUID</code>가 없으면 <code>crypto.getRandomValues</code>로 같은 형식(UUID v4)을 만들고, 생성 코드를 <code>try</code> 안으로 옮김. 대체 경로 ID 10,000개가 모두 서버 검증식을 통과하고 중복이 없음을 확인. 비보안 출처를 재현한 브라우저에서 실제 버튼 클릭으로 제출 성공 확인 후 재배포, 모바일에서 직접 확인</td></tr>
+</table>
+<p class="small muted">로컬 개발에서는 localhost가 보안 컨텍스트로 취급되어 마지막 오류가 드러나지 않았습니다. 실제 배포 주소에서 끝까지 사용해 보는 확인이 필요했던 사례입니다.</p>
+</section>
+
+<!-- ============ 04 ============ -->
+<section class="chapter">
+<h2><span class="no">04</span>검증 결과와 배포</h2>
+
+<h3>4.1 자동화 테스트 요약</h3>
+<p>2026-12-20 저장소 루트에서 <code>npm test</code>를 실행해 <b>7개 파일, 60개 테스트가 모두 통과</b>했습니다(Node.js 24.22.3, Windows 11). 각 테스트는 새 인메모리 SQLite에 스키마를 만들고 Supertest로 실제 HTTP 요청을 보냅니다. 실행 로그의 <code>Error: forced</code>는 롤백을 확인하려고 일부러 낸 DB 오류이며 실패가 아닙니다. 같은 날 <code>npm run build</code>(Vite 6.4.6)도 성공했습니다.</p>
+<table>
+  <tr><th style="width:24%">테스트 파일</th><th class="n" style="width:7%">개수</th><th>주요 검증 내용</th><th class="nowrap" style="width:9%">결과</th></tr>
+  <tr><td><code>auth.test.js</code></td><td class="n">10</td><td>해시 저장, 중복 계정 409, 잘못된 입력·72바이트 초과 거절, 만료·변조 토큰 401, Origin 누락 403, 로그인 요청 제한 429, 운영 기본 키 거절, Secure·HTTP 배포 설정</td><td class="pass">10/10</td></tr>
+  <tr><td><code>stories.test.js</code></td><td class="n">8</td><td>공식 사건 시드 8개·반복 실행 시 중복 없음·중간 실패 롤백, 공개 목록·상세에 정답·단서 본문 없음, 필터·페이지, 비공개 404</td><td class="pass">8/8</td></tr>
+  <tr><td><code>games.test.js</code></td><td class="n">12</td><td>시작·이어하기, 선택형 해금과 한도, 오답별 추가 기회·이월, 1~3회째 성공과 3회 실패, 중복·충돌 요청, 재도전, 비공개 전환, 저장 실패 롤백, 동시 요청</td><td class="pass">12/12</td></tr>
+  <tr><td><code>community.test.js</code></td><td class="n">9</td><td>임시저장·게시 검증, 서버 관리 필드 위조 거절, 타인·공식 사건 수정 403, 비공개 범위, 플레이 후 잠금 409, 소프트 삭제, 수정 중 실패 롤백</td><td class="pass">9/9</td></tr>
+  <tr><td><code>records.test.js</code></td><td class="n">14</td><td>점수표, 첫 도전만 기록(실패 0점), 재전송 시 점수 중복 없음, 점수 저장 실패 롤백, 과거 기록 보완, 랭킹 순서·내 순위, 좋아요 권한·반복, 기록·통계</td><td class="pass">14/14</td></tr>
+  <tr><td><code>sqliteAdapter.test.js</code></td><td class="n">5</td><td>파라미터 바인딩, 오류 코드 보존, 롤백, 비동기·중첩 트랜잭션 거절, WAL 파일 영속성</td><td class="pass">5/5</td></tr>
+  <tr><td><code>health.test.js</code></td><td class="n">2</td><td>9개 테이블과 외래키 활성화, Health Check, API 404</td><td class="pass">2/2</td></tr>
+  <tr><th>합계</th><th class="n">60</th><th></th><th class="pass">60/60</th></tr>
+</table>
+
+<h3>4.2 검증 상황별 시나리오</h3>
+<p>과제 안내의 다섯 가지 검증 상황마다 대표 시나리오를 준비 상태 → 수행 동작 → 예상 결과 → 실제 결과 순서로 정리했습니다. 모두 자동화 테스트로 실행했습니다.</p>
+<table>
+  <tr><th style="width:11%">상황</th><th style="width:27%">준비 상태</th><th style="width:22%">수행 동작</th><th style="width:25%">예상 결과</th><th>실제 결과</th></tr>
+  <tr><td>정상 처리</td><td>회원 A, 공식 사건 4개(난이도별 1개)</td><td>보통: 1회 오답 후 정답 / 쉬움: 1회째 정답 / 어려움: 2회 오답 후 정답 / 전문가: 3회 오답</td><td>진행 중에는 점수 행 없음. 종료 시 105·100·80·0점이 각각 1건 저장, 결과 API에 점수·정답·해설 공개</td><td class="pass">PASS</td></tr>
+  <tr><td>정상 처리</td><td>작성자 A, 플레이어 B</td><td>A가 사건 작성·게시 → B가 플레이·제출</td><td>B의 결과 저장, 사용자 사건이므로 점수 없음, A의 사건 내용 잠김</td><td class="pass">PASS</td></tr>
+  <tr><td>인증·권한</td><td>A의 진행 중 세션</td><td>B가 그 세션의 단서 해금·정답 제출</td><td>403, 세션·해금 기록 변화 없음</td><td class="pass">PASS</td></tr>
+  <tr><td>인증·권한</td><td>A의 게시된 사건</td><td>B가 수정·삭제, A가 자기 사건에 좋아요, 회원이 공식 사건 수정</td><td>모두 403, 사건과 좋아요 수 그대로</td><td class="pass">PASS</td></tr>
+  <tr><td>인증·권한</td><td>로그인 쿠키 보유</td><td><code>Origin</code> 없이, 또는 다른 출처로 상태 변경 요청</td><td>403, DB 변화 없음</td><td class="pass">PASS</td></tr>
+  <tr><td>입력·상태</td><td>진행 중 세션</td><td>다른 사건의 선택지 제출 / 단서 한도를 넘어 해금</td><td>400 / 409, 제출 기회와 해금 기회 그대로</td><td class="pass">PASS</td></tr>
+  <tr><td>입력·상태</td><td>3회 오답으로 FAILED된 세션</td><td>추가 해금·제출</td><td>409 GAME_FINISHED, 기록 그대로</td><td class="pass">PASS</td></tr>
+  <tr><td>입력·상태</td><td>플레이 기록이 있는 사용자 사건</td><td>작성자가 내용 수정</td><td>409 STORY_LOCKED, 제목·단서·선택지 그대로. 비공개·삭제는 허용</td><td class="pass">PASS</td></tr>
+  <tr><td>입력·상태</td><td>제목만 있는 초안</td><td>게시 요청</td><td>400과 미충족 조건 안내, 상태는 DRAFT 유지</td><td class="pass">PASS</td></tr>
+  <tr><td>중복 요청</td><td>마지막 정답을 제출해 종료된 세션</td><td>같은 <code>requestId</code>로 다시 전송</td><td>처음과 같은 응답, 제출 기록·점수 각 1건</td><td class="pass">PASS</td></tr>
+  <tr><td>중복 요청</td><td>진행 중 세션</td><td>이미 낸 선택지 다시 제출 / 같은 ID에 다른 선택지</td><td>409, 제출 기회 소모 없음</td><td class="pass">PASS</td></tr>
+  <tr><td>중복 요청</td><td>초기 한도 2개인 세션 / 제출 0회</td><td>해금 3개 동시 요청 / 정답 제출 4개 동시 요청</td><td>해금 2개만 성공 / 3개만 반영</td><td class="pass">PASS</td></tr>
+  <tr><td>중복 요청</td><td>공개 사건, 게임 진행 중</td><td>좋아요 PUT 2회 / 게임 시작 2회</td><td>좋아요 1개 / 같은 진행 세션 반환</td><td class="pass">PASS</td></tr>
+  <tr><td>처리 중 오류</td><td>트리거로 <code>answer_attempts</code> INSERT 실패 유도</td><td>정답 제출</td><td>500, 세션 횟수·상태 그대로</td><td class="pass">PASS</td></tr>
+  <tr><td>처리 중 오류</td><td>트리거로 <code>score_records</code> INSERT 실패 유도</td><td>공식 첫 도전 마지막 제출</td><td>세션·제출 기록까지 모두 롤백, 트리거 제거 후 재시도 시 정상 기록</td><td class="pass">PASS</td></tr>
+  <tr><td>처리 중 오류</td><td>사건 수정 중 선택지 INSERT 실패 유도</td><td>전체 수정 요청</td><td>500, 제목·단서·선택지 모두 이전 값</td><td class="pass">PASS</td></tr>
+</table>
+
+<h3>4.3 실제 서버·브라우저 확인</h3>
+<table>
+  <tr><th style="width:14%">날짜</th><th>확인 내용</th><th class="nowrap" style="width:10%">결과</th></tr>
+  <tr><td>12-20</td><td>임시 DB로 운영 모드 서버(<code>NODE_ENV=production</code>, <code>USE_HTTPS=0</code>)를 띄우고 계정 2개로 게임·점수·좋아요·랭킹·기록을 실제 HTTP로 확인(19개 항목)</td><td class="pass">19/19</td></tr>
+  <tr><td>12-20</td><td>헤드리스 Edge로 로그인 후 화면 10개, 비로그인 화면 5개를 열어 JavaScript 예외 확인</td><td class="pass">예외 없음</td></tr>
+  <tr><td>12-20</td><td>비보안 출처(HTTP, localhost 아님)를 재현해 게임 화면에서 실제로 선택지를 고르고 정답 제출 버튼 클릭</td><td class="pass">PASS</td></tr>
+  <tr><td>12-20</td><td>4.4절 화면 14개를 실제 조작(로그인 실패 입력, 오답 제출, 게시 버튼 클릭)으로 촬영</td><td class="pass">예외 없음</td></tr>
+  <tr><td>12-20</td><td>배포 사이트를 휴대폰에서 직접 사용: 정답 제출 후 다음 단계 진행, 랭킹·플레이 기록·좋아요 반영</td><td class="pass">PASS</td></tr>
+  <tr><td>12-20</td><td>휴대폰에서 한 플레이 결과가 PC의 다른 계정 화면(랭킹 등)에도 보이는지 확인</td><td class="pass">PASS</td></tr>
+  <tr><td>12-03</td><td>본인이 브라우저로 직접 확인한 UI 항목 23개 중 20개 완료. 로그인 후 상단바의 제작 버튼 제거, PC·모바일 반응형은 당시 직접 확인하지 않음</td><td>20/23</td></tr>
+</table>
+</section>
+
+<section class="chapter">
+<h3 style="margin-top:0">4.4 화면 확인</h3>
+<p class="small muted">2026-12-20 촬영. 배포 DB에는 쓰지 않고, 임시 DB로 운영 모드 서버를 띄운 뒤 시연 계정 5개의 기록을 실제 API로 만들어 헤드리스 Edge로 찍었습니다. 마지막 두 장은 실제 배포 주소에서 비로그인 상태로 찍었습니다.</p>
+<div class="pair">
+  <figure><img src="img/home.jpg"><figcaption><b>홈(비로그인).</b> 서비스 소개와 공식 사건·랭킹·회원가입으로 가는 버튼. 비로그인 상단바에는 회원가입 없이 로그인 링크만 있고, 회원가입은 로그인 화면에서 연결.</figcaption></figure>
+  <figure><img src="img/official-list.jpg"><figcaption><b>공식 사건 목록.</b> 검색, 난이도·카테고리 필터, 정렬, 페이지 이동. 카드에 난이도와 좋아요 수 표시.</figcaption></figure>
+</div>
+<div class="pair">
+  <figure><img src="img/story-detail.jpg"><figcaption><b>사건 상세(로그인).</b> 플레이 수, 첫 도전 클리어율, 좋아요 토글, 이 사건의 시도별 점수 안내. 단서는 제목만 공개되고 본문은 "잠김". 이미 끝낸 사건이라 "지난 결과 보기·재도전"이 보임.</figcaption></figure>
+  <figure><img src="img/game-wrong.jpg"><figcaption><b>게임 진행.</b> 단서 2개를 연 상태에서 오답을 실제로 제출한 직후. 낸 선택지는 "이미 제출함"으로 잠기고, 남은 제출 2회와 추가 열람권 1개가 표시됨. 열지 않은 단서는 본문 없이 제목만 있음.</figcaption></figure>
+</div>
+<div class="pair">
+  <figure><img src="img/result.jpg"><figcaption><b>결과 화면.</b> 어려움 사건을 3회째에 맞혀 40 × 2 = 80점. 종료 후에만 정답, 해설, 전체 단서, 제출 기록이 공개됨. (기록을 API로 만들어 소요 시간이 0초로 표시)</figcaption></figure>
+  <figure><img src="img/history.jpg"><figcaption><b>플레이 기록.</b> 총점·순위·해결 수·클리어율 요약과 상태 필터. 공식 첫 도전에만 점수가 붙고, 재도전("2번째 도전")과 사용자 사건에는 점수가 없음. 진행 중 게임은 "이어하기".</figcaption></figure>
+</div>
+<div class="pair">
+  <figure><img src="img/ranking.jpg"><figcaption><b>랭킹.</b> 점수 합계 순, 로그인한 본인 행에 "나" 표시와 내 순위 요약. 각 점수는 위 기록의 합(100 + 105 + 80 = 285)과 일치.</figcaption></figure>
+  <figure><img src="img/my-stories.jpg"><figcaption><b>내 스토리(작성자).</b> 초안과 게시된 사건의 상태, 플레이 수, 좋아요 수. 플레이 기록이 생긴 사건은 "수정 잠금"으로 표시되고 비공개·삭제만 가능.</figcaption></figure>
+</div>
+<div class="pair">
+  <figure class="crop"><img src="img/editor.jpg" style="height:92mm"><figcaption><b>예외: 게시 조건 미충족.</b> 제목만 있는 초안에서 "검증 후 즉시 게시"를 누르면 이유를 안내하고 게시하지 않음. 화면에서 먼저 막고, 서버도 같은 조건을 다시 검사해 400으로 거절(자동화 테스트로 확인).</figcaption></figure>
+  <figure><img src="img/login-error.jpg"><figcaption><b>예외: 로그인 실패.</b> 틀린 비밀번호를 입력하면 아이디와 비밀번호 중 무엇이 틀렸는지 구분하지 않는 안내를 보여 줌.</figcaption></figure>
+</div>
+<div class="pair">
+  <figure><img src="img/author-detail.jpg"><figcaption><b>예외: 작성자 본인 사건.</b> 시작 버튼 대신 "제작자는 자신의 스토리를 플레이할 수 없습니다"와 관리 링크. 버튼을 숨기는 것과 별개로 서버도 작성자의 시작·좋아요 요청을 403으로 거절.</figcaption></figure>
+  <figure><img src="img/community-list.jpg"><figcaption><b>사용자 사건 목록.</b> 회원이 게시한 사건이 승인 없이 바로 공개되고, 좋아요 수가 표시됨. 초안은 보이지 않음.</figcaption></figure>
+</div>
+<div class="mobile">
+  <figure><img src="img/mobile-game.jpg"><figcaption><b>모바일 게임 화면(390px).</b> 한 열로 바뀌고 남은 제출·열람권이 위쪽에 표시.</figcaption></figure>
+  <figure><img src="img/mobile-ranking.jpg"><figcaption><b>모바일 랭킹(390px).</b> 표가 화면 폭에 맞게 줄어듦.</figcaption></figure>
+</div>
+<div class="pair">
+  <figure><img src="img/deployed-home.jpg"><figcaption><b>배포 사이트 홈.</b> <code>http://s.jedutools.io:20157</code>에서 촬영.</figcaption></figure>
+  <figure><img src="img/deployed-official-list.jpg"><figcaption><b>배포 사이트 공식 사건 목록.</b> 서버 DB에 시드된 공식 사건 8개.</figcaption></figure>
+</div>
+</section>
+
+<section class="chapter">
+<h3 style="margin-top:0">4.5 JCloud 배포</h3>
+<table>
+  <tr><th style="width:22%">항목</th><th>내용</th></tr>
+  <tr><td>접속 주소</td><td><b>http://s.jedutools.io:20157</b> (JCloud 외부 포트 20157 → 인스턴스 80번)</td></tr>
+  <tr><td>서버 구성</td><td>JCloud Ubuntu 인스턴스 1대, Node.js 24, Express 단일 프로세스가 화면·API 제공, SQLite 파일 DB(<code>backend/database/game.db</code>)</td></tr>
+  <tr><td>상시 실행</td><td>systemd 서비스 <code>third-guess</code>(실패 시 자동 재시작, 부팅 시 시작)</td></tr>
+  <tr><td>환경변수</td><td><code>backend/.env</code>(권한 600, Git 제외): <code>NODE_ENV=production</code>, <code>APP_ORIGIN=http://s.jedutools.io:20157</code>, <code>USE_HTTPS=0</code>, 무작위 <code>JWT_SECRET</code>(openssl로 생성). 항목 설명은 <code>backend/.env.example</code></td></tr>
+  <tr><td>배포 절차</td><td>로컬에서 <code>git archive</code>로 main을 압축해 <code>scp</code>로 업로드 → 서버에서 <code>deploy/jcloud-setup.sh</code> 실행. 스크립트는 Node 설치, <code>npm ci</code>, <code>npm test</code>, 빌드, <code>.env</code> 생성(이미 있으면 유지), DB 초기화·공식 사건 등록, 80번 포트 권한, systemd 등록, Health Check까지 수행하고 한 단계라도 실패하면 중단(<code>set -e</code>). 다시 실행해도 기존 DB와 비밀키는 유지</td></tr>
+  <tr><td>테스트 계정</td><td>역할별 계정(작성자, 플레이어)은 저장소에 넣지 않고 LMS 제출란에 적었습니다.</td></tr>
+</table>
+<h4>배포 확인 (2026-12-20)</h4>
+<ul>
+  <li>배포 스크립트가 서버에서 테스트·빌드를 통과하고 Health Check 후 "배포 완료"까지 출력.</li>
+  <li><code>/api/health</code> → <code>{"status":"ok","database":"ok"}</code>, 공식 사건 8개 조회, 화면 경로 200, CSP에 <code>upgrade-insecure-requests</code> 없음.</li>
+  <li>쿠키 없이 <code>/api/auth/me</code> → 401, 다른 출처의 로그인 요청 → 403 (외부에서 권한 검사가 동작함).</li>
+  <li>정답 제출 수정 후 재배포하여 배포 화면 파일이 수정본 빌드와 같은 것을 확인.</li>
+  <li>휴대폰과 PC에서 각각 다른 계정으로 로그인해 게임, 점수, 랭킹, 좋아요, 플레이 기록이 서버에 반영되는 것을 확인(4.3절).</li>
+</ul>
+
+<h3>4.6 알려진 오류와 제한사항</h3>
+<table>
+  <tr><th style="width:24%">항목</th><th>내용과 발생 조건</th></tr>
+  <tr><td>HTTPS 미적용</td><td>배포 주소가 HTTP라 로그인 쿠키와 비밀번호가 암호화되지 않은 채 전송됩니다. 같은 네트워크의 도청에 취약하므로 실제 비밀번호를 쓰지 않는 시연용으로만 운영합니다. 도메인과 인증서가 있으면 <code>USE_HTTPS=1</code>로 바꾸면 됩니다.</td></tr>
+  <tr><td>로그아웃한 토큰의 즉시 폐기 불가</td><td>로그아웃·비밀번호 변경은 브라우저 쿠키만 지웁니다. 이미 유출된 JWT는 만료(1시간) 전까지 유효합니다.</td></tr>
+  <tr><td>관리자·신고 기능 없음</td><td>부적절한 사용자 사건을 운영자가 내릴 방법이 없습니다. 비공개·삭제는 작성자만 할 수 있습니다.</td></tr>
+  <tr><td>정답 공유</td><td>서버가 정답을 숨겨도 플레이어끼리 정답을 알려 주는 것은 막을 수 없습니다. 첫 도전만 점수로 인정해 영향을 줄였지만 경쟁 무결성을 완전히 보장하지는 않습니다.</td></tr>
+  <tr><td>요청 제한·DB 구조</td><td>요청 횟수 제한은 메모리에 저장되어 서버를 재시작하면 초기화됩니다. 단일 프로세스·SQLite 구조라 서버를 여러 대로 늘리는 구성은 지원하지 않습니다.</td></tr>
+  <tr><td>배포 DB 백업</td><td>자동 백업이 없습니다. 인스턴스 디스크에 문제가 생기면 기록을 잃을 수 있습니다.</td></tr>
+  <tr><td><code>node:sqlite</code> 안정성</td><td>Node.js 24.22.3에서 이 모듈은 Release candidate 단계입니다. Node 버전을 바꾸면 테스트를 다시 실행해야 합니다.</td></tr>
+  <tr><td>점수 기능 이전 기록</td><td>점수 기능을 넣기 전에 끝난 공식 첫 도전에는 점수 행이 없습니다. <code>npm run db:backfill-scores</code>로 보완하며, 배포 DB는 점수 기능 이후에 만들어져 해당하지 않습니다.</td></tr>
+  <tr><td>수동 확인 범위</td><td>12-03 직접 확인 20개 항목의 개별 목록은 남기지 않았습니다. 로그인 후 상단바의 제작 버튼 제거는 직접 확인하지 않았습니다(소스에서 해당 링크가 없음을 확인).</td></tr>
+  <tr><td>해결된 실패</td><td>현재 실패하는 자동화 테스트는 없습니다. 과거 실패(12-02 Smart App Control 차단으로 40개 실패, 12-01 요청 제한 테스트 1건, 12-20 배포 사이트 정답 제출 멈춤)는 3.5절에 원인과 해결을 기록했습니다.</td></tr>
+</table>
+</section>
+
+<!-- ============ 05 ============ -->
+<section class="chapter">
+<h2><span class="no">05</span>기여와 자료 활용</h2>
+
+<h3>5.1 개인 기여</h3>
+<p>개인 프로젝트이므로 기획, 구현 관리, 검증, 배포를 모두 혼자 진행했습니다. 코드 작성에는 AI 코딩 에이전트를 적극적으로 사용했고, 제가 맡은 일은 다음과 같습니다.</p>
+<ul>
+  <li><b>기획과 규칙 확정</b>: 주제, 핵심 흐름, 게임 규칙(최대 3회 제출, 선택형 단서, 오답마다 추가 열람, 사건별 열람 정책, 승인 없는 즉시 게시, 첫 도전만 점수)을 정하고 개발 명세서(<code>THIRD_GUESS_DEVELOPMENT_SPEC_v3.md</code>)로 정리했습니다. 이 명세서를 AI에게 구현 기준으로 주었습니다.</li>
+  <li><b>결정</b>: Windows 보안 정책을 끄지 않고 DB 드라이버를 바꾸기, 관리자 기능을 범위에서 빼기, 배포 방식(비공개 저장소 업로드) 등을 결정했습니다.</li>
+  <li><b>검증</b>: 브라우저에서 직접 UI 23개 항목을 확인했고(20개 완료), 배포 후 휴대폰과 PC에서 서로 다른 계정으로 핵심 흐름을 확인했습니다. 배포 사이트의 정답 제출 멈춤 오류도 직접 사용하다 발견해 보고했습니다.</li>
+  <li><b>배포</b>: JCloud 인스턴스 생성, 키 설정, 업로드, 배포 스크립트 실행, 외부 포트 확인을 직접 수행했습니다.</li>
+</ul>
+
+<h3>5.2 개발 이력</h3>
+<table>
+  <tr><th style="width:17%">날짜</th><th>주요 커밋</th></tr>
+  <tr><td>12-01</td><td>저장소·개발 환경 초기화(Node 24), 회원 인증, 공식 사건 조회, 게임 세션·정답 판정·선택형 단서 해금</td></tr>
+  <tr><td>12-02 ~ 12-03</td><td><code>node:sqlite</code> 전환, 사용자 사건 작성·게시·관리, 화면 이동 구조 정리</td></tr>
+  <tr><td>12-20</td><td>HTTP 배포 설정과 배포 스크립트, 점수·랭킹·좋아요·플레이 기록, 오류 안내 화면, 배포 사이트 정답 제출 오류 수정, 보고서</td></tr>
+</table>
+<p class="small muted">점수·랭킹·좋아요·플레이 기록과 JCloud 배포는 제출 마감(12-18) 이후인 12-20에 진행했습니다. 커밋 기록에 날짜가 그대로 남아 있습니다.</p>
+
+<h3>5.3 AI 활용 기록</h3>
+<table>
+  <tr><th style="width:15%">도구 · 시기</th><th style="width:27%">사용한 부분</th><th>확인·수정한 내용과 검증 결과</th></tr>
+  <tr><td>대화형 AI · 기획</td><td>규칙의 기본값 제안(6지선다, 난이도별 단서 열람 기본값, 점수표 등)</td><td>제안을 그대로 쓰지 않고 확정 사항과 기본값을 구분해 명세서에 적었습니다. 예: 단서는 순서대로 자동 공개하지 않고 플레이어가 고르도록 직접 정했습니다.</td></tr>
+  <tr><td>OpenAI Codex · 12-01~12-03</td><td>명세서 기준 1~6단계 구현(인증, 사건 조회, 게임, 사용자 사건, 테스트 45개), <code>node:sqlite</code> 전환 진단</td><td>단계마다 테스트와 실제 HTTP 요청으로 확인했습니다. Smart App Control 차단 때는 보안 기능을 끄자는 방향을 택하지 않고 원인(정책 ID, 서명 없음)을 확인한 뒤 내장 SQLite로 바꾸게 했습니다. 기존 DB 백업 후 행 수·해시 비교로 데이터 보존을 확인했습니다.</td></tr>
+  <tr><td>Claude Code · 12-20</td><td>HTTP 배포 설정, 배포 스크립트, 7단계(점수·랭킹·좋아요·기록), 오류 경계, 정답 제출 오류 수정, 보고서 초안·화면 캡처</td><td>배포 사이트에서 직접 써 보다가 정답 제출이 멈추는 것을 발견했습니다. AI가 원인을 <code>crypto.randomUUID</code>의 보안 컨텍스트 제한으로 좁혔고, 대체 구현 후 비보안 환경 재현과 휴대폰 사용으로 해결을 확인했습니다. 점수 기능은 실패 0점 기록, 재전송 시 중복 방지, 저장 실패 롤백을 테스트 14개로 확인했습니다(전체 60/60).</td></tr>
+</table>
+<div class="box"><p><b>활용 원칙.</b> AI가 만든 코드는 테스트 통과만으로 완료로 보지 않았습니다. 실제 서버와 브라우저에서 동작을 확인한 것만 완료로 기록했고, 확인하지 못한 항목은 4.3절과 4.6절에 그대로 남겼습니다. 저장소의 <code>docs/TEST.md</code>에 날짜별 실행 명령과 실제 결과를 기록했습니다.</p></div>
+
+<h3>5.4 외부 자료</h3>
+<ul class="small">
+  <li>Node.js v24.22.3 문서, SQLite(<code>node:sqlite</code>): https://nodejs.org/download/release/v24.22.3/docs/api/sqlite.html</li>
+  <li>MDN, <code>Crypto.randomUUID()</code>와 보안 컨텍스트: https://developer.mozilla.org/en-US/docs/Web/API/Crypto/randomUUID</li>
+  <li>Microsoft, App Control 기본 정책 ID 설명: https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/operations/inbox-appcontrol-policies</li>
+  <li>Microsoft, Smart App Control FAQ: https://support.microsoft.com/en-us/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions</li>
+  <li>React, Express, Vite, Vitest, Supertest, helmet, express-rate-limit, bcrypt, jsonwebtoken 공식 문서(npm 패키지)</li>
+  <li>수업 9주차 검색·정렬·페이징 실습 자료(3.4절)</li>
+</ul>
+</section>
+
+</body>
+</html>
