@@ -1,4 +1,4 @@
-import Database from 'better-sqlite3';
+import { SqliteAdapter } from './sqliteAdapter.js';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { dirname, isAbsolute, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,7 +14,7 @@ export function resolveDatabasePath(path = process.env.DATABASE_PATH || './datab
 export function openDatabase(path) {
   const databasePath = resolveDatabasePath(path);
   if (databasePath !== ':memory:') mkdirSync(dirname(databasePath), { recursive: true });
-  const db = new Database(databasePath);
+  const db = new SqliteAdapter(databasePath);
   db.pragma('foreign_keys = ON');
   db.pragma('busy_timeout = 5000');
   if (databasePath !== ':memory:') db.pragma('journal_mode = WAL');
