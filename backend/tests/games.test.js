@@ -102,7 +102,8 @@ describe('game engine', () => {
     const game = await start(3);
     await get(`/api/games/${game.id}/result`).expect(409);
     const correct = choices(3).find((c) => c.is_correct);
-    expect((await answer(game.id, correct.id).expect(200)).body).toMatchObject({ status: 'CLEARED', attemptsUsed: 1, remainingAttempts: 0, remainingClueUnlocks: 0, additionalClueUnlocks: 0, scoreEarned: null });
+    // 공식 NORMAL 첫 도전 1회 성공: 100 × 1.5 = 150
+    expect((await answer(game.id, correct.id).expect(200)).body).toMatchObject({ status: 'CLEARED', attemptsUsed: 1, remainingAttempts: 0, remainingClueUnlocks: 0, additionalClueUnlocks: 0, scoreEarned: 150 });
     const result = (await get(`/api/games/${game.id}/result`).expect(200)).body;
     expect(result.correctChoiceId).toBe(correct.id);
     expect(result.explanation).toBe(stories[2].explanation);
@@ -113,7 +114,8 @@ describe('game engine', () => {
     expect(result.durationSeconds).toBeGreaterThanOrEqual(0);
     await answer(game.id, choices(3).find((c) => !c.is_correct).id).expect(409);
     await put(`/api/games/${game.id}/clues/${clues(3)[0].id}`).expect(409);
-    expect(db.prepare('SELECT count(*) count FROM score_records').get().count).toBe(0);
+    expect(result.scoreEarned).toBe(150);
+    expect(db.prepare('SELECT user_id,story_id,session_id,score FROM score_records').all()).toEqual([{ user_id: 1, story_id: 3, session_id: game.id, score: 150 }]);
   });
 
   it('supports second and third attempt successes', async () => {
@@ -152,8 +154,10 @@ describe('game engine', () => {
     expect((await post(`/api/games/${game.id}/retry`, {}).expect(200)).body.id).toBe(next.id);
     expect((await get(`/api/games/${game.id}/result`).expect(200)).body.status).toBe('CLEARED');
     await answer(next.id, choices(3).find((c) => c.is_correct).id).expect(200);
-    expect((await get(`/api/games/${next.id}/result`).expect(200)).body.scoreEligible).toBe(false);
-    expect(db.prepare('SELECT count(*) count FROM score_records').get().count).toBe(0);
+    const retried = (await get(`/api/games/${next.id}/result`).expect(200)).body;
+    expect(retried).toMatchObject({ scoreEligible: false, scoreEarned: null });
+    // 점수는 첫 도전의 1건만 남고 재도전은 기록하지 않는다
+    expect(db.prepare('SELECT session_id FROM score_records').all()).toEqual([{ session_id: game.id }]);
   });
 
   it('preserves active sessions when a story becomes private but blocks new starts', async () => {

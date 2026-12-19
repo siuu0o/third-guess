@@ -73,7 +73,9 @@ function editData(db, row) {
 export function getCommunityStoryForEdit(db, id, userId) { return editData(db, owned(db, id, userId)); }
 export function listMyStories(db, userId) {
   return db.prepare(`SELECT s.id,s.title,s.status,s.category,s.difficulty,s.created_at AS createdAt,s.updated_at AS updatedAt,s.published_at AS publishedAt,
-    EXISTS(SELECT 1 FROM game_sessions g WHERE g.story_id=s.id) AS locked FROM stories s
+    EXISTS(SELECT 1 FROM game_sessions g WHERE g.story_id=s.id) AS locked,
+    (SELECT count(*) FROM story_likes sl WHERE sl.story_id=s.id) AS likeCount,
+    (SELECT count(*) FROM game_sessions g WHERE g.story_id=s.id AND g.attempt_no=1 AND g.status IN ('CLEARED','FAILED')) AS playCount FROM stories s
     WHERE s.type='COMMUNITY' AND s.author_id=? AND s.status!='DELETED' ORDER BY s.updated_at DESC,s.id DESC`).all(userId).map((r) => ({ ...r, locked: Boolean(r.locked) }));
 }
 function saveChildren(db, id, data) {

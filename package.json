@@ -9,6 +9,7 @@
     "test": "npm run test -w backend",
     "db:init": "npm run db:init -w backend",
     "db:seed": "npm run db:seed -w backend",
+    "db:backfill-scores": "npm run db:backfill-scores -w backend",
     "start": "npm run start -w backend"
   },
   "devDependencies": { "concurrently": "^9.2.1" },

@@ -8,7 +8,8 @@
     "start": "node src/server.js",
     "test": "vitest run",
     "db:init": "node database/init.js",
-    "db:seed": "node database/seed.js"
+    "db:seed": "node database/seed.js",
+    "db:backfill-scores": "node database/backfillScores.js"
   },
   "dependencies": {
     "bcrypt": "^5.1.1",

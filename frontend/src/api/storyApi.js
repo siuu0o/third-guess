@@ -9,4 +9,6 @@ export const storyApi = {
   update: (id, body) => apiRequest(`/stories/${id}`, { method: 'PUT', body }),
   status: (id, status) => apiRequest(`/stories/${id}/status`, { method: 'PATCH', body: { status } }),
   remove: (id) => apiRequest(`/stories/${id}`, { method: 'DELETE' }),
+  like: (id) => apiRequest(`/stories/${id}/like`, { method: 'PUT' }),
+  unlike: (id) => apiRequest(`/stories/${id}/like`, { method: 'DELETE' }),
 };

@@ -7,8 +7,9 @@ import { fileURLToPath } from 'node:url';
 import { createAuthRouter } from './routes/auth.js';
 import { createStoriesRouter } from './routes/stories.js';
 import { createGamesRouter } from './routes/games.js';
-import { authenticate } from './middleware/authenticate.js';
+import { authenticate, optionalAuthenticate } from './middleware/authenticate.js';
 import { listMyStories } from './services/communityStoryService.js';
+import { getRankings, getStats, listHistory } from './services/recordService.js';
 import { requireOrigin } from './middleware/origin.js';
 import { HttpError } from './utils/httpError.js';
 
@@ -52,7 +53,12 @@ export function createApp(db, options = {}) {
 
   app.use('/api/auth', createAuthRouter(db, { secret, expiresIn, maxAge, useHttps }));
   app.use('/api/stories', createStoriesRouter(db, { secret }));
-  app.get('/api/users/me/stories', authenticate(db, secret), (req, res) => res.json({ items: listMyStories(db, req.user.id) }));
+  const requireUser = authenticate(db, secret);
+  const handle = (handler) => (req, res, next) => { try { res.json(handler(req)); } catch (error) { next(error); } };
+  app.get('/api/users/me/stories', requireUser, handle((req) => ({ items: listMyStories(db, req.user.id) })));
+  app.get('/api/users/me/history', requireUser, handle((req) => listHistory(db, req.user.id, req.query)));
+  app.get('/api/users/me/stats', requireUser, handle((req) => getStats(db, req.user.id)));
+  app.get('/api/rankings', optionalAuthenticate(db, secret), handle((req) => getRankings(db, req.query, req.user?.id)));
   app.use('/api/games', createGamesRouter(db, secret));
 
   app.use('/api', (_req, res) => res.status(404).json({ code: 'NOT_FOUND', message: 'API 경로를 찾을 수 없습니다.' }));
