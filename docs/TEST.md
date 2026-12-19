@@ -220,3 +220,23 @@ $env:Path = "$node24;$env:Path"
 | 원인 확인 | 헤드리스 Edge로 배포 주소와 localhost 비교 | — | 배포 주소는 `isSecureContext=false`, `crypto.randomUUID` 없음. localhost는 보안 컨텍스트로 취급되어 개발 중에는 드러나지 않음 |
 | 수정 | `frontend/src/utils/requestId.js`: `randomUUID`가 없으면 `crypto.getRandomValues`로 UUID v4 생성, 생성 코드를 `try` 안으로 이동 | — | 대체 경로 ID 10,000개 모두 서버 검증식 통과·중복 없음 |
 | 수정 후 비보안 환경 재현 | 임시 DB 운영 서버 + 가짜 호스트 `thirdguess.test`(비보안 출처)에서 실제 버튼 클릭 | 오답 안내, 제출 1회 기록 | PASS, JS 예외 없음 |
+
+### 2026-12-20 배포 사이트 사용자 직접 확인 (`http://s.jedutools.io:20157`)
+
+수정본(`index-BbY4Gycf.js`, 커밋 `1ac0232`)이 배포된 것을 확인한 뒤 사용자가 직접 확인한 결과다.
+
+| 항목 | 환경 | 실제 결과 |
+|---|---|---|
+| 정답 제출 후 다음 단계 진행 | 모바일 브라우저 | PASS — "처리 중…"에서 멈추지 않음 |
+| 랭킹·플레이 기록·좋아요 표시 반영 | 모바일 브라우저 | PASS |
+| 다른 기기·다른 계정에서 서버 반영 확인 | PC, 모바일과 다른 계정 | PASS — 모바일에서 한 플레이 결과가 PC에서도 보임 |
+
+### 2026-12-20 보고서 작성 전 재검증과 화면 캡처
+
+| 항목 | 준비 상태 → 수행 동작 | 예상 결과 | 실제 결과 |
+|---|---|---|---|
+| 백엔드 전체 회귀 | `npm test` | 전체 통과 | 7개 파일 **60/60 통과** |
+| 보고서 화면 캡처 | 임시 DB 운영 서버(`USE_HTTPS=0`) + 시연 계정 5개 기록을 실제 API로 생성 → 헤드리스 Edge로 14개 화면 촬영(로그인 실패 입력, 오답 제출, 게시 버튼 클릭은 실제 조작) | 각 화면 정상 표시 | PASS, JS 예외 없음. 임시 DB는 배포 DB와 무관 |
+| 배포 사이트 비로그인 화면 | `http://s.jedutools.io:20157` 홈·공식 사건 목록 캡처, `/api/health` | 정상 표시 | PASS, `ok/ok` |
+
+보고서는 `docs/report/report.html`에서 `node docs/report/build-pdf.mjs`로 `docs/report.pdf`(21쪽)를 생성했다.
