@@ -200,9 +200,16 @@ Express가 빌드된 프론트엔드(`frontend/dist`)와 API를 같은 포트에
 
 아래 1~5단계와 systemd 등록은 [`deploy/jcloud-setup.sh`](deploy/jcloud-setup.sh)가 한 번에 수행합니다. 다시 실행해도 기존 DB와 `.env`(JWT 비밀키)는 유지됩니다.
 
+```powershell
+# 로컬(Windows): main 브랜치 소스를 압축해 인스턴스로 업로드 (비공개 저장소여도 동작)
+git archive --format=tar.gz --prefix=three-guess/ -o "$env:TEMP\third-guess.tar.gz" main
+scp -i <키파일.pem> -P <SSH포트> "$env:TEMP\third-guess.tar.gz" ubuntu@<IP>:~/
+```
+
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/siuu0o/third-guess/main/deploy/jcloud-setup.sh
-bash jcloud-setup.sh http://<IP>:<PORT> 3000   # 두 번째 인자는 서버가 내부에서 듣는 포트
+# 인스턴스: 압축 해제 후 실행 (두 번째 인자는 서버가 내부에서 듣는 포트, 1024 미만이면 자동으로 권한 부여)
+tar xzf ~/third-guess.tar.gz -C ~
+bash ~/three-guess/deploy/jcloud-setup.sh http://<IP>:<PORT> 3000
 ```
 
 수동으로 진행할 때의 순서는 다음과 같습니다.

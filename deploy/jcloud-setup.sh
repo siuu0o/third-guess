@@ -14,7 +14,7 @@ SERVICE=third-guess
 
 echo "== 1. 시스템 패키지 (bcrypt 네이티브 빌드용) =="
 sudo apt-get update -y
-sudo apt-get install -y git curl build-essential python3 openssl
+sudo apt-get install -y git curl build-essential python3 openssl libcap2-bin
 
 echo "== 2. Node.js ${NODE_MAJOR} (nvm) =="
 export NVM_DIR="$HOME/.nvm"
@@ -33,11 +33,13 @@ if [ -d "$APP_DIR/.git" ]; then
   git -C "$APP_DIR" fetch origin "$BRANCH"
   git -C "$APP_DIR" checkout "$BRANCH"
   git -C "$APP_DIR" pull --ff-only origin "$BRANCH"
+  echo "commit: $(git -C "$APP_DIR" rev-parse --short HEAD)"
+elif [ -f "$APP_DIR/package.json" ]; then
+  echo "업로드된 소스 사용: $APP_DIR"
 else
   git clone --branch "$BRANCH" "$REPO_URL" "$APP_DIR"
 fi
 cd "$APP_DIR"
-echo "commit: $(git rev-parse --short HEAD)"
 
 echo "== 4. 의존성 설치, 테스트, 빌드 =="
 npm ci
@@ -70,6 +72,10 @@ npm run db:init
 npm run db:seed
 
 echo "== 7. systemd 서비스 =="
+if [ "$APP_PORT" -lt 1024 ]; then
+  # 1024 미만 포트(예: 80)를 root 없이 열 수 있도록 node 실행 파일에 권한 부여
+  sudo setcap 'cap_net_bind_service=+ep' "$(readlink -f "$NODE_BIN")"
+fi
 sudo tee "/etc/systemd/system/${SERVICE}.service" >/dev/null <<EOF
 [Unit]
 Description=THE THIRD GUESS
