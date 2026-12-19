@@ -198,6 +198,15 @@ Windows PowerShell에서는 위 Node 24 직접 경로를 PATH에 둔 다음 저�
 
 Express가 빌드된 프론트엔드(`frontend/dist`)와 API를 같은 포트에서 함께 제공하므로 프로세스는 하나만 실행합니다. 아래 `<IP>`, `<PORT>`는 브라우저에서 접속하는 외부 주소와 포트입니다.
 
+아래 1~5단계와 systemd 등록은 [`deploy/jcloud-setup.sh`](deploy/jcloud-setup.sh)가 한 번에 수행합니다. 다시 실행해도 기존 DB와 `.env`(JWT 비밀키)는 유지됩니다.
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/siuu0o/third-guess/main/deploy/jcloud-setup.sh
+bash jcloud-setup.sh http://<IP>:<PORT> 3000   # 두 번째 인자는 서버가 내부에서 듣는 포트
+```
+
+수동으로 진행할 때의 순서는 다음과 같습니다.
+
 ```sh
 # 1. 빌드 도구와 Node.js 24 (bcrypt 네이티브 빌드에 build-essential, python3 필요)
 sudo apt-get update && sudo apt-get install -y git build-essential python3
@@ -205,7 +214,7 @@ curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
 source ~/.nvm/nvm.sh && nvm install 24 && node --version   # v24.22.3 이상
 
 # 2. 코드 받기, 설치, 테스트, 빌드
-git clone https://github.com/siuu0o/three-guess.git && cd three-guess
+git clone https://github.com/siuu0o/third-guess.git three-guess && cd three-guess
 npm ci && npm test && npm run build
 
 # 3. 운영 환경변수 (backend/.env, Git에 포함하지 않음)
